@@ -20,7 +20,7 @@ import android.widget.LinearLayout;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
-    private static final String HOME = "https://dmdsmpro.razvannnn80.workers.dev/";
+    private static final String HOME = "https://dmdsmpro21.razvannb2.workers.dev";
     private static final int REQUEST_MEDIA = 4101;
     private static final int REQUEST_FILE = 4102;
     private WebView web;
