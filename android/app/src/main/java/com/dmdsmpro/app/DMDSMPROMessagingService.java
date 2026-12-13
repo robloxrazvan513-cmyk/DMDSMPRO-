@@ -9,14 +9,52 @@ import android.os.Build;
 import androidx.core.app.NotificationCompat;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.json.JSONObject;
 
 public class DMDSMPROMessagingService extends FirebaseMessagingService {
     private static final String CHANNEL_ID = "dmdsmpro_updates";
+    private static final String SUPABASE_URL = "https://zmyqgowbztedigrgbsmt.supabase.co";
+    private static final String SUPABASE_PUBLIC_KEY = "sb_publishable_jLVXv_eXht_lF1tbUaEUIg_v5astx0B";
+    private static final ExecutorService NETWORK = Executors.newSingleThreadExecutor();
 
     @Override public void onNewToken(String token) {
         super.onNewToken(token);
         getSharedPreferences("dmdsmpro", MODE_PRIVATE).edit().putString("fcm_token", token).apply();
-        android.util.Log.d("DMDSMPRO_FCM", "FCM token refreshed");
+        registerToken(this, token);
+    }
+
+    public static void registerToken(Context context, String token) {
+        if (token == null || token.trim().isEmpty()) return;
+        NETWORK.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL(SUPABASE_URL + "/functions/v1/register-device");
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("POST");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(15000);
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type", "application/json");
+                connection.setRequestProperty("apikey", SUPABASE_PUBLIC_KEY);
+                connection.setRequestProperty("Authorization", "Bearer " + SUPABASE_PUBLIC_KEY);
+                JSONObject payload = new JSONObject();
+                payload.put("token", token);
+                payload.put("platform", "android");
+                payload.put("app_id", "com.dmdsmpro.app");
+                byte[] bytes = payload.toString().getBytes(StandardCharsets.UTF_8);
+                try (OutputStream out = connection.getOutputStream()) { out.write(bytes); }
+                int status = connection.getResponseCode();
+                android.util.Log.d("DMDSMPRO_FCM", "Token registration HTTP " + status);
+            } catch (Exception e) {
+                android.util.Log.e("DMDSMPRO_FCM", "Token registration failed", e);
+            } finally { if (connection != null) connection.disconnect(); }
+        });
     }
 
     @Override public void onMessageReceived(RemoteMessage message) {
