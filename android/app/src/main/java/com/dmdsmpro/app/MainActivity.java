@@ -1,6 +1,9 @@
 package com.dmdsmpro.app;
 
 import android.Manifest;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.os.Build;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -23,6 +26,7 @@ public class MainActivity extends Activity {
     private static final String HOME = "https://dmdsmpro21.razvannb2.workers.dev";
     private static final int REQUEST_MEDIA = 4101;
     private static final int REQUEST_FILE = 4102;
+    private static final int REQUEST_NOTIFICATIONS = 4103;
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingWebPermission;
@@ -34,6 +38,7 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(13, 17, 28));
         getWindow().setNavigationBarColor(Color.rgb(13, 17, 28));
         buildScreen();
+        requestNotificationPermission();
         if (state == null) web.loadUrl(HOME); else web.restoreState(state);
     }
 
@@ -84,7 +89,7 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
-                if (host.equals("dmdsmpro.razvannnn80.workers.dev") ||
+                if (host.equals("dmdsmpro21.razvannb2.workers.dev") || host.equals("dmdsmpro.razvannnn80.workers.dev") ||
                     host.endsWith(".supabase.co") || host.endsWith(".supabase.com") ||
                     host.endsWith("gstatic.com") || host.endsWith("googleapis.com") ||
                     host.endsWith("cloudflare.com") || host.endsWith("challenges.cloudflare.com")) return false;
@@ -123,6 +128,23 @@ public class MainActivity extends Activity {
         root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
         applyTheme(root, bar, home, refresh, language, theme);
+    }
+
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel channel = new NotificationChannel(
+                "dmdsmpro_updates", "DMDSMPRO - Actualizări",
+                NotificationManager.IMPORTANCE_DEFAULT
+            );
+            channel.setDescription("Notificări pentru mesajele și anunțurile DMDSMPRO");
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            if (manager != null) manager.createNotificationChannel(channel);
+        }
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIFICATIONS);
+        }
     }
 
     private Button makeButton(String text) {
