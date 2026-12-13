@@ -8,15 +8,25 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
@@ -27,19 +37,38 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingWebPermission;
+    private FrameLayout root;
+    private LinearLayout loadingPanel;
+    private TextView loadingTitle;
+    private TextView loadingMessage;
+    private ProgressBar loadingSpinner;
+    private Button retryButton;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(13, 17, 28));
-        getWindow().setNavigationBarColor(Color.rgb(13, 17, 28));
+        getWindow().setStatusBarColor(Color.rgb(10, 14, 26));
+        getWindow().setNavigationBarColor(Color.rgb(10, 14, 26));
         buildScreen();
         requestNotificationPermission();
         if (state == null) web.loadUrl(HOME); else web.restoreState(state);
     }
 
-    // Aplicația afișează direct site-ul, fără bara albastră proprie.
-    // Site-ul și codul lui nu sunt modificați.
+    private int dp(float value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private GradientDrawable rounded(int color, int radius) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dp(radius));
+        return shape;
+    }
+
+    // Ecran de pornire elegant, afisat numai cat timp se incarca site-ul.
     private void buildScreen() {
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Color.rgb(10, 14, 26));
+
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(13, 17, 28));
         WebSettings settings = web.getSettings();
@@ -49,6 +78,12 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                showLoading(false);
+            }
+            @Override public void onPageFinished(WebView view, String url) {
+                loadingPanel.setVisibility(View.GONE);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
@@ -58,6 +93,9 @@ public class MainActivity extends Activity {
                     host.endsWith("cloudflare.com") || host.endsWith("challenges.cloudflare.com")) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) {}
                 return true;
+            }
+            @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame()) showLoading(true);
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
@@ -87,7 +125,96 @@ public class MainActivity extends Activity {
                 });
             }
         });
-        setContentView(web);
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        buildLoadingPanel();
+        setContentView(root);
+    }
+
+    private void buildLoadingPanel() {
+        loadingPanel = new LinearLayout(this);
+        loadingPanel.setOrientation(LinearLayout.VERTICAL);
+        loadingPanel.setGravity(Gravity.CENTER);
+        loadingPanel.setPadding(dp(30), dp(30), dp(30), dp(30));
+        GradientDrawable background = new GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            new int[]{Color.rgb(12, 19, 39), Color.rgb(25, 34, 62), Color.rgb(10, 14, 26)}
+        );
+        loadingPanel.setBackground(background);
+
+        TextView logo = new TextView(this);
+        logo.setText("DMDSMPRO");
+        logo.setTextColor(Color.WHITE);
+        logo.setTextSize(30);
+        logo.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        logo.setLetterSpacing(0.08f);
+        logo.setGravity(Gravity.CENTER);
+        loadingPanel.addView(logo, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView tag = new TextView(this);
+        tag.setText("COMUNITATEA TA, MEREU APROAPE");
+        tag.setTextColor(Color.rgb(153, 177, 225));
+        tag.setTextSize(10);
+        tag.setLetterSpacing(0.12f);
+        tag.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams tagParams = new LinearLayout.LayoutParams(-1, -2);
+        tagParams.topMargin = dp(8);
+        loadingPanel.addView(tag, tagParams);
+
+        loadingSpinner = new ProgressBar(this);
+        LinearLayout.LayoutParams spinnerParams = new LinearLayout.LayoutParams(dp(42), dp(42));
+        spinnerParams.topMargin = dp(30);
+        spinnerParams.bottomMargin = dp(18);
+        spinnerParams.gravity = Gravity.CENTER;
+        loadingPanel.addView(loadingSpinner, spinnerParams);
+
+        loadingTitle = new TextView(this);
+        loadingTitle.setText("Se pregateste aplicatia...");
+        loadingTitle.setTextColor(Color.WHITE);
+        loadingTitle.setTextSize(16);
+        loadingTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        loadingTitle.setGravity(Gravity.CENTER);
+        loadingPanel.addView(loadingTitle, new LinearLayout.LayoutParams(-1, -2));
+
+        loadingMessage = new TextView(this);
+        loadingMessage.setText("Te conectam la DMDSMPRO.");
+        loadingMessage.setTextColor(Color.rgb(177, 188, 211));
+        loadingMessage.setTextSize(13);
+        loadingMessage.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams messageParams = new LinearLayout.LayoutParams(-1, -2);
+        messageParams.topMargin = dp(8);
+        loadingPanel.addView(loadingMessage, messageParams);
+
+        retryButton = new Button(this);
+        retryButton.setText("Incearca din nou");
+        retryButton.setTextColor(Color.WHITE);
+        retryButton.setAllCaps(false);
+        retryButton.setBackground(rounded(Color.rgb(54, 105, 220), 14));
+        retryButton.setOnClickListener(v -> {
+            showLoading(false);
+            web.loadUrl(HOME);
+        });
+        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(-1, dp(50));
+        buttonParams.topMargin = dp(22);
+        loadingPanel.addView(retryButton, buttonParams);
+        retryButton.setVisibility(View.GONE);
+
+        FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(-1, -1);
+        root.addView(loadingPanel, panelParams);
+    }
+
+    private void showLoading(boolean failed) {
+        loadingPanel.setVisibility(View.VISIBLE);
+        if (failed) {
+            loadingSpinner.setVisibility(View.GONE);
+            loadingTitle.setText("Nu ne-am putut conecta");
+            loadingMessage.setText("Verifica internetul si incearca din nou.");
+            retryButton.setVisibility(View.VISIBLE);
+        } else {
+            loadingSpinner.setVisibility(View.VISIBLE);
+            loadingTitle.setText("Se pregateste aplicatia...");
+            loadingMessage.setText("Te conectam la DMDSMPRO.");
+            retryButton.setVisibility(View.GONE);
+        }
     }
 
     private void requestNotificationPermission() {
@@ -130,6 +257,7 @@ public class MainActivity extends Activity {
         super.onSaveInstanceState(out);
         if (web != null) web.saveState(out);
     }
+
     @Override public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack();
         else super.onBackPressed();
