@@ -49,6 +49,13 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(10, 14, 26));
         getWindow().setNavigationBarColor(Color.rgb(10, 14, 26));
         buildScreen();
+        com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+            if (task.isSuccessful() && task.getResult() != null) {
+                DMDSMPROMessagingService.registerToken(this, task.getResult());
+            } else {
+                android.util.Log.w("DMDSMPRO_FCM", "Nu s-a putut obține tokenul FCM", task.getException());
+            }
+        });
         requestNotificationPermission();
         if (state == null) web.loadUrl(HOME); else web.restoreState(state);
     }
