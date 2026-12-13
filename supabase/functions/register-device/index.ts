@@ -4,7 +4,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: cors });
   try {
-    const expectedKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+    const expectedKey = Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
     if (!expectedKey || req.headers.get("apikey") !== expectedKey) return Response.json({ error: "Unauthorized" }, { status: 401, headers: cors });
     const { token, platform = "android", app_id = "com.dmdsmpro.app" } = await req.json();
     if (typeof token !== "string" || token.length < 40 || token.length > 4096) return Response.json({ error: "Invalid device token" }, { status: 400, headers: cors });
