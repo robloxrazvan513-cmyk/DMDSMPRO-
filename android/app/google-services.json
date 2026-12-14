@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "945748301111",
-    "project_id": "dmd-smpro21",
-    "storage_bucket": "dmd-smpro21.firebasestorage.app"
+    "project_number": "1823892453",
+    "project_id": "dmdsmpro-3e0ad",
+    "storage_bucket": "dmdsmpro-3e0ad.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:945748301111:android:3285e648c242f0dec3b6b2",
+        "mobilesdk_app_id": "1:1823892453:android:f460ac709afbbb57d6450c",
         "android_client_info": {
           "package_name": "com.dmdsmpro.app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAEsXoB6BjUxJYzOZVEQcYIvygCYTyoi68"
+          "current_key": "AIzaSyAYyTZWVn-FBCIkFzH7IU0LQI2NQ-AYuDA"
         }
       ],
       "services": {
