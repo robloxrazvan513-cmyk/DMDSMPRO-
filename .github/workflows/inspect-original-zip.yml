@@ -11,12 +11,20 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
-      - name: Download original ZIP from repository
+      - name: Descarcă arhiva originală
         run: |
+          set -euo pipefail
           curl -L --fail --silent --show-error \
             https://raw.githubusercontent.com/robloxrazvan513-cmyk/DMDSMPRO-/main/DMDSMPRO-ADMIN-STERGERE-APLICATIE.zip \
             -o original-site.zip
-          unzip -l original-site.zip
+          echo "=== LISTA FIȘIERELOR HTML / JS / CSS ==="
+          unzip -Z1 original-site.zip | grep -Ei '\.(html|js|css)$' | head -150 || true
+          mkdir site
+          unzip -q original-site.zip -d site
+          echo "=== FIȘIERE CU FUNCȚII DE ADMIN / ANUNȚURI ==="
+          grep -RIlE 'anunt|anunț|announcement|admin|supabase|firebase' site --include='*.html' --include='*.js' | head -80 || true
+          echo "=== CONFIGURARE SUPABASE / NOTIFICĂRI EXISTENTĂ ==="
+          grep -RInE 'functions\.invoke|send-push|register-device|device_tokens|createClient|createClient\(' site --include='*.html' --include='*.js' | head -160 || true
       - uses: actions/upload-artifact@v4
         with:
           name: DMDSMPRO-Original-Site-ZIP
