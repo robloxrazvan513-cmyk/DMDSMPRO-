@@ -19,16 +19,19 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          APP_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           set -euo pipefail
           test -n "$SUPABASE_ACCESS_TOKEN"
           test -n "$SUPABASE_PROJECT_REF"
+          test -n "$APP_SUPABASE_PUBLISHABLE_KEY"
           test -n "$FIREBASE_SERVICE_ACCOUNT"
 
-          # Supabase furnizează automat SUPABASE_URL și cheile standard
-          # funcțiilor Edge. Salvăm aici doar cheia privată Firebase.
+          # Supabase rezervă variabilele SUPABASE_*; folosim nume proprii
+          # doar pentru cheia publică necesară înregistrării telefonului.
           supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" --yes \
+            APP_SUPABASE_PUBLISHABLE_KEY="$APP_SUPABASE_PUBLISHABLE_KEY" \
             FIREBASE_SERVICE_ACCOUNT="$FIREBASE_SERVICE_ACCOUNT"
 
           supabase functions deploy register-device --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
