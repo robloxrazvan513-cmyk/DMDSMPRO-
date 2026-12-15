@@ -11,20 +11,26 @@ jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
-      - name: Descarcă arhiva originală
+      - name: Descarcă și inspectează site-ul original
         run: |
           set -euo pipefail
           curl -L --fail --silent --show-error \
             https://raw.githubusercontent.com/robloxrazvan513-cmyk/DMDSMPRO-/main/DMDSMPRO-ADMIN-STERGERE-APLICATIE.zip \
             -o original-site.zip
-          echo "=== LISTA FIȘIERELOR HTML / JS / CSS ==="
-          unzip -Z1 original-site.zip | grep -Ei '\.(html|js|css)$' | head -150 || true
           mkdir site
           unzip -q original-site.zip -d site
-          echo "=== FIȘIERE CU FUNCȚII DE ADMIN / ANUNȚURI ==="
-          grep -RIlE 'anunt|anunț|announcement|admin|supabase|firebase' site --include='*.html' --include='*.js' | head -80 || true
-          echo "=== CONFIGURARE SUPABASE / NOTIFICĂRI EXISTENTĂ ==="
-          grep -RInE 'functions\.invoke|send-push|register-device|device_tokens|createClient|createClient\(' site --include='*.html' --include='*.js' | head -160 || true
+          ROOT="site/DMDSMPRO--main"
+          for file in admin.html app.js supabase-config.js; do
+            echo "===== BEGIN $file ====="
+            if [ -f "$ROOT/$file" ]; then
+              sed -n '1,360p' "$ROOT/$file"
+            else
+              echo "MISSING: $file"
+            fi
+            echo "===== END $file ====="
+          done
+          echo "===== ANNOUNCEMENT / ADMIN MARKERS ====="
+          grep -nEi 'anunt|anunț|announcement|news|notific|role|active|session|auth' "$ROOT/admin.html" "$ROOT/app.js" | head -220 || true
       - uses: actions/upload-artifact@v4
         with:
           name: DMDSMPRO-Original-Site-ZIP
