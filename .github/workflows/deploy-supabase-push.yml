@@ -34,5 +34,5 @@ jobs:
             APP_SUPABASE_PUBLISHABLE_KEY="$APP_SUPABASE_PUBLISHABLE_KEY" \
             FIREBASE_SERVICE_ACCOUNT="$FIREBASE_SERVICE_ACCOUNT"
 
-          supabase functions deploy register-device --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
-          supabase functions deploy send-push --project-ref "$SUPABASE_PROJECT_REF"
+          supabase functions deploy register-device --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --yes
+          supabase functions deploy send-push --project-ref "$SUPABASE_PROJECT_REF" --yes
