@@ -20,17 +20,17 @@ jobs:
           mkdir site
           unzip -q original-site.zip -d site
           ROOT="site/DMDSMPRO--main"
-          for file in admin.html app.js supabase-config.js; do
+          for file in index.html style.css; do
             echo "===== BEGIN $file ====="
             if [ -f "$ROOT/$file" ]; then
-              sed -n '1,360p' "$ROOT/$file"
+              sed -n '1,520p' "$ROOT/$file"
             else
               echo "MISSING: $file"
             fi
             echo "===== END $file ====="
           done
-          echo "===== ANNOUNCEMENT / ADMIN MARKERS ====="
-          grep -nEi 'anunt|anunț|announcement|news|notific|role|active|session|auth' "$ROOT/admin.html" "$ROOT/app.js" | head -220 || true
+          echo "===== ALL SOURCE FILES ====="
+          find "$ROOT" -maxdepth 2 -type f | sort
       - uses: actions/upload-artifact@v4
         with:
           name: DMDSMPRO-Original-Site-ZIP
