@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
     const raw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT");
     if (!raw) throw new Error("Lipsește secretul FIREBASE_SERVICE_ACCOUNT în Supabase.");
     const serviceAccount = JSON.parse(raw), projectId = serviceAccount.project_id;
-    if (projectId !== "dmd-smpro21") throw new Error("Service account-ul Firebase nu aparține proiectului dmd-smpro21 folosit de aplicație.");
+    if (projectId !== "dmdsmpro-3e0ad") throw new Error("Contul de serviciu Firebase trebuie să aparțină proiectului dmdsmpro-3e0ad (DMD SMPRO), folosit de aplicația Android.");
     const accessToken = await googleAccessToken(serviceAccount);
     const { data:devices, error:devicesError } = await admin.from("device_tokens").select("token");
     if (devicesError) throw devicesError;
