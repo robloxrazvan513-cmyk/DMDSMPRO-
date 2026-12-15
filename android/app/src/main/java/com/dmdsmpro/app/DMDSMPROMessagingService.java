@@ -40,6 +40,7 @@ public class DMDSMPROMessagingService extends FirebaseMessagingService {
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(15000);
                 connection.setDoOutput(true);
+                connection.setUseCaches(false);
                 connection.setRequestProperty("Content-Type", "application/json");
                 connection.setRequestProperty("apikey", SUPABASE_PUBLIC_KEY);
                 connection.setRequestProperty("Authorization", "Bearer " + SUPABASE_PUBLIC_KEY);
@@ -50,7 +51,28 @@ public class DMDSMPROMessagingService extends FirebaseMessagingService {
                 byte[] bytes = payload.toString().getBytes(StandardCharsets.UTF_8);
                 try (OutputStream out = connection.getOutputStream()) { out.write(bytes); }
                 int status = connection.getResponseCode();
-                android.util.Log.d("DMDSMPRO_FCM", "Token registration HTTP " + status);
+                java.io.InputStream responseStream = status >= 200 && status < 400
+                    ? connection.getInputStream() : connection.getErrorStream();
+                String responseBody = "";
+                if (responseStream != null) {
+                    try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                            new java.io.InputStreamReader(responseStream, StandardCharsets.UTF_8))) {
+                        String line;
+                        StringBuilder responseText = new StringBuilder();
+                        while ((line = reader.readLine()) != null) responseText.append(line);
+                        responseBody = responseText.toString();
+                    }
+                }
+                if (status >= 200 && status < 300) {
+                    context.getSharedPreferences("dmdsmpro", Context.MODE_PRIVATE).edit()
+                        .putBoolean("fcm_token_registered", true)
+                        .putLong("fcm_token_registered_at", System.currentTimeMillis()).apply();
+                    android.util.Log.i("DMDSMPRO_FCM", "Token înregistrat cu succes. HTTP " + status);
+                } else {
+                    context.getSharedPreferences("dmdsmpro", Context.MODE_PRIVATE).edit()
+                        .putBoolean("fcm_token_registered", false).apply();
+                    android.util.Log.e("DMDSMPRO_FCM", "Înregistrarea tokenului a eșuat. HTTP " + status + " " + responseBody);
+                }
             } catch (Exception e) {
                 android.util.Log.e("DMDSMPRO_FCM", "Token registration failed", e);
             } finally { if (connection != null) connection.disconnect(); }
