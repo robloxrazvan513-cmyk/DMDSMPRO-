@@ -25,7 +25,8 @@ Deno.serve(async (req) => {
     if (userError || !user) return Response.json({ error:"Sesiune invalidă. Conectează-te din nou." }, { status:401, headers:cors });
     const admin = createClient(url, serviceKey);
     const { data:profile, error:profileError } = await admin.from("profiles").select("active,role").eq("id",user.id).maybeSingle();
-    if (profileError || !profile?.active) return Response.json({ error:"Nu ai permisiunea de a trimite notificări." }, { status:403, headers:cors });
+    const allowedRoles = ["founder", "cofounder", "manager", "administrator"];
+    if (profileError || !profile?.active || !allowedRoles.includes(String(profile?.role ?? "").toLowerCase())) return Response.json({ error:"Doar fondatorul, cofondatorul, managerul sau administratorul poate trimite notificări." }, { status:403, headers:cors });
     const { title, body } = await req.json();
     if (typeof title !== "string" || typeof body !== "string" || !title.trim() || !body.trim() || title.length>100 || body.length>500) return Response.json({ error:"Titlu sau mesaj invalid." }, { status:400, headers:cors });
     const raw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT");
@@ -33,7 +34,7 @@ Deno.serve(async (req) => {
     const serviceAccount = JSON.parse(raw), projectId = serviceAccount.project_id;
     if (projectId !== "dmdsmpro-3e0ad") throw new Error("Contul de serviciu Firebase trebuie să aparțină proiectului dmdsmpro-3e0ad (DMD SMPRO), folosit de aplicația Android.");
     const accessToken = await googleAccessToken(serviceAccount);
-    const { data:devices, error:devicesError } = await admin.from("device_tokens").select("token");
+    const { data:devices, error:devicesError } = await admin.from("device_tokens").select("token").eq("app_id", "com.dmdsmpro.app").eq("platform", "android");
     if (devicesError) throw devicesError;
     let sent=0, failed=0;
     for (const device of (devices || [])) {
