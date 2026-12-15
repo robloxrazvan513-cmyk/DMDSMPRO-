@@ -60,6 +60,18 @@ public class MainActivity extends Activity {
         if (state == null) web.loadUrl(HOME); else web.restoreState(state);
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        // Reînregistrează tokenul la fiecare revenire în aplicație, pentru tokenuri reîmprospătate.
+        com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+            if (task.isSuccessful() && task.getResult() != null) {
+                DMDSMPROMessagingService.registerToken(this, task.getResult());
+            } else if (task.getException() != null) {
+                android.util.Log.w("DMDSMPRO_FCM", "Reînregistrarea tokenului FCM a eșuat", task.getException());
+            }
+        });
+    }
+
     private int dp(float value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
@@ -242,6 +254,14 @@ public class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == REQUEST_NOTIFICATIONS) {
+            boolean granted = Build.VERSION.SDK_INT < 33 ||
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            android.util.Log.i("DMDSMPRO_FCM", granted
+                ? "Permisiunea pentru notificări este activă."
+                : "Permisiunea pentru notificări este refuzată. Activeaz-o din Setări > Aplicații > DMDSMPRO > Notificări.");
+            return;
+        }
         if (requestCode == REQUEST_MEDIA && pendingWebPermission != null) {
             boolean granted = true;
             for (int result : results) if (result != PackageManager.PERMISSION_GRANTED) granted = false;
