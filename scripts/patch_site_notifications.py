@@ -77,6 +77,20 @@ with tempfile.TemporaryDirectory() as tmp:
             raise SystemExit("Nu am găsit zona de mesaje a panoului de administrare.")
         html = html.replace(panel_marker, panel + panel_marker, 1)
 
+    # Use the founder-only RPC for staff approval; never let the browser upsert roles directly.
+    access_upsert = 'const {error} = await supabase.from("profiles").upsert(row);'
+    access_rpc = 'const {error} = await supabase.rpc("admin_set_user_access", {target_user: row.id, new_role: row.role, new_active: true, target_email: row.email});'
+    if access_upsert in app:
+        app = app.replace(access_upsert, access_rpc, 1)
+    elif access_rpc not in app:
+        raise SystemExit("Nu am găsit formularul de acordare acces pentru a-l securiza.")
+
+    # Keep the SQL setup shipped with the website identical to the maintained project schema.
+    setup_source = Path("supabase/dmdsmpro-website-setup.sql")
+    if not setup_source.is_file():
+        raise SystemExit("Lipsește supabase/dmdsmpro-website-setup.sql.")
+    shutil.copy2(setup_source, site / "supabase-setup.sql")
+
     # Only show the notifications tab to the same trusted roles enforced by the Edge Function.
     profile_marker = "profile = data;"
     profile_addition = """profile = data;
@@ -156,4 +170,5 @@ if (supabase) {
 print(f"Arhivă creată: {OUTPUT}")
 print(f"Director site: {site.relative_to(root)}")
 print("Configurație Supabase actualizată în: " + ", ".join(changed_config_files))
+print("Schema SQL din arhivă sincronizată cu supabase/dmdsmpro-website-setup.sql.")
 print("Au fost adăugate: fila Notificări, trimiterea securizată prin Supabase și reîmprospătarea automată la revenirea în aplicație / la 30 de secunde.")
