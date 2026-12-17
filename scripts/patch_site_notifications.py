@@ -80,6 +80,12 @@ with tempfile.TemporaryDirectory() as tmp:
     # Use the founder-only RPC for staff approval; never let the browser upsert roles directly.
     access_upsert = 'const {error} = await supabase.from("profiles").upsert(row);'
     access_rpc = 'const {error} = await supabase.rpc("admin_set_user_access", {target_user: row.id, new_role: row.role, new_active: true, target_email: row.email});'
+    staff_toggle = 'const {error} = await supabase.from("profiles").update({active:b.dataset.active !== "true"}).eq("id",b.dataset.toggleUser);'
+    staff_toggle_rpc = 'const target = (us.data || []).find(u => u.id === b.dataset.toggleUser); if (!target) return; const {error} = await supabase.rpc("admin_set_user_access", {target_user: target.id, new_role: target.role, new_active: b.dataset.active !== "true", target_email: target.email});'
+    if staff_toggle in app:
+        app = app.replace(staff_toggle, staff_toggle_rpc, 1)
+    elif staff_toggle_rpc not in app:
+        raise SystemExit("Nu am găsit acțiunea de activare/dezactivare a staff-ului.")
     if access_upsert in app:
         app = app.replace(access_upsert, access_rpc, 1)
     elif access_rpc not in app:
