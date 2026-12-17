@@ -28,6 +28,28 @@ with tempfile.TemporaryDirectory() as tmp:
     app = app_path.read_text(encoding="utf-8")
     css = css_path.read_text(encoding="utf-8") if css_path.exists() else ""
 
+    # Reconfigure the archived website to use the verified DMDSMPRO Supabase project.
+    replacements = {
+        "https://zmyqgowbztedigrgbsmt.supabase.co": "https://nckyaqngzvnsbqaptvgj.supabase.co",
+        "sb_publishable_jLVXv_eXht_lF1tbUaEUIg_v5astx0B": "sb_publishable_FiiAAEAuoCY36DMBGsMKew_n3Zu8iws",
+    }
+    changed_config_files = []
+    for candidate in root.rglob("*"):
+        if not candidate.is_file() or candidate.suffix.lower() not in {".js", ".html", ".json", ".txt", ".md"}:
+            continue
+        try:
+            source_text = candidate.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        updated_text = source_text
+        for old_value, new_value in replacements.items():
+            updated_text = updated_text.replace(old_value, new_value)
+        if updated_text != source_text:
+            candidate.write_text(updated_text, encoding="utf-8")
+            changed_config_files.append(candidate.relative_to(root).as_posix())
+    if not changed_config_files:
+        raise SystemExit("Nu am găsit configurația Supabase veche în arhivă; opresc ca să nu livrez un site neconectat.")
+
     tab_marker = '<button class="tab" data-tab="players">Jucători</button>'
     tab_replacement = tab_marker + '<button class="tab" data-tab="notifications" hidden>Notificări</button>'
     if 'data-tab="notifications"' not in html:
@@ -129,4 +151,5 @@ if (supabase) {
 
 print(f"Arhivă creată: {OUTPUT}")
 print(f"Director site: {site.relative_to(root)}")
+print("Configurație Supabase actualizată în: " + ", ".join(changed_config_files))
 print("Au fost adăugate: fila Notificări, trimiterea securizată prin Supabase și reîmprospătarea automată la revenirea în aplicație / la 30 de secunde.")
