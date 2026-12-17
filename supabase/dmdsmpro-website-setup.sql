@@ -122,8 +122,8 @@ using (id = (select auth.uid()) or (select private.is_active_staff()));
 
 drop policy if exists "profiles_update_self_or_staff" on public.profiles;
 create policy "profiles_update_self_or_staff" on public.profiles for update to authenticated
-using (id = (select auth.uid()) or (select private.is_active_staff()))
-with check (id = (select auth.uid()) or (select private.is_active_staff()));
+using (id = (select auth.uid()))
+with check (id = (select auth.uid()));
 
 drop policy if exists "profiles_founder_manage_access" on public.profiles;
 create policy "profiles_founder_manage_access" on public.profiles for update to authenticated
@@ -196,7 +196,7 @@ drop policy if exists "players_staff_delete" on public.players;
 create policy "players_staff_delete" on public.players for delete to authenticated using ((select private.is_active_staff()));
 
 drop policy if exists "invites_founder_read" on public.invites;
-create policy "invites_founder_read" on public.invites for select to authenticated using ((select private.has_any_role(array['founder']));
+create policy "invites_founder_read" on public.invites for select to authenticated using ((select private.has_any_role(array['founder'])));
 drop policy if exists "invites_founder_insert" on public.invites;
 create policy "invites_founder_insert" on public.invites for insert to authenticated with check ((select private.has_any_role(array['founder'])) and created_by=(select auth.uid()));
 drop policy if exists "invites_founder_update" on public.invites;
