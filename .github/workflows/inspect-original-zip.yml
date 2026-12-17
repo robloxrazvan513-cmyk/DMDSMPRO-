@@ -24,6 +24,9 @@ jobs:
           unzip -p DMDSMPRO-SITE-ACTUALIZAT.zip '*/index.html' | grep -q 'data-tab="notifications"'
           unzip -p DMDSMPRO-SITE-ACTUALIZAT.zip '*/app.js' | grep -q 'send-push'
           unzip -p DMDSMPRO-SITE-ACTUALIZAT.zip '*/app.js' | grep -q 'visibilitychange'
+          unzip -p DMDSMPRO-SITE-ACTUALIZAT.zip '*/app.js' | grep -q 'admin_set_user_access'
+          unzip -p DMDSMPRO-SITE-ACTUALIZAT.zip '*/supabase-config.js' | grep -q 'nckyaqngzvnsbqaptvgj'
+          unzip -p DMDSMPRO-SITE-ACTUALIZAT.zip '*/supabase-setup.sql' | grep -q 'device_tokens'
           ls -lh DMDSMPRO-SITE-ACTUALIZAT.zip
       - uses: actions/upload-artifact@v4
         with:
