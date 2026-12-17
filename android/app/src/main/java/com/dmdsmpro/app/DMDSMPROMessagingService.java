@@ -19,18 +19,20 @@ import org.json.JSONObject;
 
 public class DMDSMPROMessagingService extends FirebaseMessagingService {
     private static final String CHANNEL_ID = "dmdsmpro_updates";
-    private static final String SUPABASE_URL = "https://zmyqgowbztedigrgbsmt.supabase.co";
-    private static final String SUPABASE_PUBLIC_KEY = "sb_publishable_jLVXv_eXht_lF1tbUaEUIg_v5astx0B";
+    private static final String SUPABASE_URL = "https://nckyaqngzvnsbqaptvgj.supabase.co";
+    private static final String SUPABASE_PUBLIC_KEY = "sb_publishable_FiiAAEAuoCY36DMBGsMKew_n3Zu8iws";
     private static final ExecutorService NETWORK = Executors.newSingleThreadExecutor();
 
     @Override public void onNewToken(String token) {
         super.onNewToken(token);
-        getSharedPreferences("dmdsmpro", MODE_PRIVATE).edit().putString("fcm_token", token).apply();
-        registerToken(this, token);
+        getSharedPreferences("dmdsmpro", MODE_PRIVATE).edit()
+            .putString("fcm_token", token)
+            .putBoolean("fcm_token_registered", false)
+            .apply();
     }
 
-    public static void registerToken(Context context, String token) {
-        if (token == null || token.trim().isEmpty()) return;
+    public static void registerToken(Context context, String token, String accessToken) {
+        if (token == null || token.trim().isEmpty() || accessToken == null || accessToken.trim().isEmpty()) return;
         NETWORK.execute(() -> {
             HttpURLConnection connection = null;
             try {
@@ -43,7 +45,7 @@ public class DMDSMPROMessagingService extends FirebaseMessagingService {
                 connection.setUseCaches(false);
                 connection.setRequestProperty("Content-Type", "application/json");
                 connection.setRequestProperty("apikey", SUPABASE_PUBLIC_KEY);
-                connection.setRequestProperty("Authorization", "Bearer " + SUPABASE_PUBLIC_KEY);
+                connection.setRequestProperty("Authorization", "Bearer " + accessToken);
                 JSONObject payload = new JSONObject();
                 payload.put("token", token);
                 payload.put("platform", "android");
@@ -63,16 +65,12 @@ public class DMDSMPROMessagingService extends FirebaseMessagingService {
                         responseBody = responseText.toString();
                     }
                 }
-                if (status >= 200 && status < 300) {
-                    context.getSharedPreferences("dmdsmpro", Context.MODE_PRIVATE).edit()
-                        .putBoolean("fcm_token_registered", true)
-                        .putLong("fcm_token_registered_at", System.currentTimeMillis()).apply();
-                    android.util.Log.i("DMDSMPRO_FCM", "Token înregistrat cu succes. HTTP " + status);
-                } else {
-                    context.getSharedPreferences("dmdsmpro", Context.MODE_PRIVATE).edit()
-                        .putBoolean("fcm_token_registered", false).apply();
-                    android.util.Log.e("DMDSMPRO_FCM", "Înregistrarea tokenului a eșuat. HTTP " + status + " " + responseBody);
-                }
+                boolean ok = status >= 200 && status < 300;
+                context.getSharedPreferences("dmdsmpro", Context.MODE_PRIVATE).edit()
+                    .putBoolean("fcm_token_registered", ok)
+                    .putLong("fcm_token_registered_at", ok ? System.currentTimeMillis() : 0L).apply();
+                if (ok) android.util.Log.i("DMDSMPRO_FCM", "Token înregistrat pentru contul autentificat.");
+                else android.util.Log.e("DMDSMPRO_FCM", "Înregistrarea tokenului a eșuat. HTTP " + status + " " + responseBody);
             } catch (Exception e) {
                 android.util.Log.e("DMDSMPRO_FCM", "Token registration failed", e);
             } finally { if (connection != null) connection.disconnect(); }
