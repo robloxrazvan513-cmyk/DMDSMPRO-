@@ -14,6 +14,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -31,6 +32,7 @@ import android.widget.Toast;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://dmdsmpro21.razvannb2.workers.dev";
+    private static final String AUTH_STORAGE_KEY = "sb-nckyaqngzvnsbqaptvgj-auth-token";
     private static final int REQUEST_MEDIA = 4101;
     private static final int REQUEST_FILE = 4102;
     private static final int REQUEST_NOTIFICATIONS = 4103;
@@ -43,6 +45,7 @@ public class MainActivity extends Activity {
     private TextView loadingMessage;
     private ProgressBar loadingSpinner;
     private Button retryButton;
+    private volatile String lastRegisteredAccessToken = "";
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -51,7 +54,8 @@ public class MainActivity extends Activity {
         buildScreen();
         com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
             if (task.isSuccessful() && task.getResult() != null) {
-                DMDSMPROMessagingService.registerToken(this, task.getResult());
+                getSharedPreferences("dmdsmpro", MODE_PRIVATE).edit().putString("fcm_token", task.getResult()).apply();
+                injectAuthRegistrationPoll();
             } else {
                 android.util.Log.w("DMDSMPRO_FCM", "Nu s-a putut obține tokenul FCM", task.getException());
             }
@@ -62,14 +66,40 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        // Reînregistrează tokenul la fiecare revenire în aplicație, pentru tokenuri reîmprospătate.
         com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
             if (task.isSuccessful() && task.getResult() != null) {
-                DMDSMPROMessagingService.registerToken(this, task.getResult());
+                getSharedPreferences("dmdsmpro", MODE_PRIVATE).edit().putString("fcm_token", task.getResult()).apply();
+                injectAuthRegistrationPoll();
             } else if (task.getException() != null) {
                 android.util.Log.w("DMDSMPRO_FCM", "Reînregistrarea tokenului FCM a eșuat", task.getException());
             }
         });
+    }
+
+    // JavaScript can call this only from the trusted DMDSMPRO Worker origin.
+    public final class AuthBridge {
+        @JavascriptInterface public void registerSession(String accessToken) {
+            if (accessToken == null || accessToken.length() < 40) return;
+            runOnUiThread(() -> {
+                Uri current = web == null ? null : Uri.parse(web.getUrl() == null ? "" : web.getUrl());
+                if (current == null || !"dmdsmpro21.razvannb2.workers.dev".equalsIgnoreCase(current.getHost())) return;
+                if (accessToken.equals(lastRegisteredAccessToken)) return;
+                String token = getSharedPreferences("dmdsmpro", MODE_PRIVATE).getString("fcm_token", "");
+                if (token == null || token.isEmpty()) return;
+                lastRegisteredAccessToken = accessToken;
+                DMDSMPROMessagingService.registerToken(MainActivity.this, token, accessToken);
+            });
+        }
+    }
+
+    private void injectAuthRegistrationPoll() {
+        if (web == null) return;
+        String script = "(function(){if(window.__dmdFcmPollStarted)return;window.__dmdFcmPollStarted=true;" +
+            "setInterval(function(){try{var raw=localStorage.getItem('" + AUTH_STORAGE_KEY + "');" +
+            "if(!raw||!window.DMDSMPROAuth)return;var s=JSON.parse(raw);" +
+            "if(s&&s.access_token)window.DMDSMPROAuth.registerSession(s.access_token);" +
+            "}catch(e){}},3000);})();";
+        web.evaluateJavascript(script, null);
     }
 
     private int dp(float value) {
@@ -83,11 +113,9 @@ public class MainActivity extends Activity {
         return shape;
     }
 
-    // Ecran de pornire elegant, afisat numai cat timp se incarca site-ul.
     private void buildScreen() {
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(10, 14, 26));
-
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(13, 17, 28));
         WebSettings settings = web.getSettings();
@@ -96,17 +124,20 @@ public class MainActivity extends Activity {
         settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
+        web.addJavascriptInterface(new AuthBridge(), "DMDSMPROAuth");
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 showLoading(false);
             }
             @Override public void onPageFinished(WebView view, String url) {
                 loadingPanel.setVisibility(View.GONE);
+                Uri page = Uri.parse(url);
+                if ("dmdsmpro21.razvannb2.workers.dev".equalsIgnoreCase(page.getHost())) injectAuthRegistrationPoll();
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
-                if (host.equals("dmdsmpro21.razvannb2.workers.dev") || host.equals("dmdsmpro.razvannnn80.workers.dev") ||
+                if (host.equals("dmdsmpro21.razvannb2.workers.dev") ||
                     host.endsWith(".supabase.co") || host.endsWith(".supabase.com") ||
                     host.endsWith("gstatic.com") || host.endsWith("googleapis.com") ||
                     host.endsWith("cloudflare.com") || host.endsWith("challenges.cloudflare.com")) return false;
@@ -159,7 +190,6 @@ public class MainActivity extends Activity {
             new int[]{Color.rgb(12, 19, 39), Color.rgb(25, 34, 62), Color.rgb(10, 14, 26)}
         );
         loadingPanel.setBackground(background);
-
         TextView logo = new TextView(this);
         logo.setText("DMDSMPRO");
         logo.setTextColor(Color.WHITE);
@@ -168,7 +198,6 @@ public class MainActivity extends Activity {
         logo.setLetterSpacing(0.08f);
         logo.setGravity(Gravity.CENTER);
         loadingPanel.addView(logo, new LinearLayout.LayoutParams(-1, -2));
-
         TextView tag = new TextView(this);
         tag.setText("COMUNITATEA TA, MEREU APROAPE");
         tag.setTextColor(Color.rgb(153, 177, 225));
@@ -178,14 +207,12 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams tagParams = new LinearLayout.LayoutParams(-1, -2);
         tagParams.topMargin = dp(8);
         loadingPanel.addView(tag, tagParams);
-
         loadingSpinner = new ProgressBar(this);
         LinearLayout.LayoutParams spinnerParams = new LinearLayout.LayoutParams(dp(42), dp(42));
         spinnerParams.topMargin = dp(30);
         spinnerParams.bottomMargin = dp(18);
         spinnerParams.gravity = Gravity.CENTER;
         loadingPanel.addView(loadingSpinner, spinnerParams);
-
         loadingTitle = new TextView(this);
         loadingTitle.setText("Se pregateste aplicatia...");
         loadingTitle.setTextColor(Color.WHITE);
@@ -193,7 +220,6 @@ public class MainActivity extends Activity {
         loadingTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         loadingTitle.setGravity(Gravity.CENTER);
         loadingPanel.addView(loadingTitle, new LinearLayout.LayoutParams(-1, -2));
-
         loadingMessage = new TextView(this);
         loadingMessage.setText("Te conectam la DMDSMPRO.");
         loadingMessage.setTextColor(Color.rgb(177, 188, 211));
@@ -202,7 +228,6 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams messageParams = new LinearLayout.LayoutParams(-1, -2);
         messageParams.topMargin = dp(8);
         loadingPanel.addView(loadingMessage, messageParams);
-
         retryButton = new Button(this);
         retryButton.setText("Incearca din nou");
         retryButton.setTextColor(Color.WHITE);
@@ -216,7 +241,6 @@ public class MainActivity extends Activity {
         buttonParams.topMargin = dp(22);
         loadingPanel.addView(retryButton, buttonParams);
         retryButton.setVisibility(View.GONE);
-
         FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(-1, -1);
         root.addView(loadingPanel, panelParams);
     }
