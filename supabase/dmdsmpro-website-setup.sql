@@ -127,8 +127,9 @@ with check (id = (select auth.uid()));
 
 drop policy if exists "profiles_founder_manage_access" on public.profiles;
 revoke update(role,active) on public.profiles from authenticated;
-grant update(username,display_name,avatar_url) on public.profiles to authenticated;
-grant select on public.profiles to authenticated;
+revoke all on table public.profiles from anon, authenticated;
+grant select on table public.profiles to authenticated;
+grant update(username,display_name,avatar_url) on table public.profiles to authenticated;
 
 create or replace function private.admin_set_user_access(
   target_user uuid, new_role text, new_active boolean, target_email text
