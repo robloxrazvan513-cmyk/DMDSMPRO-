@@ -5,6 +5,7 @@ on:
     paths:
       - 'DMDSMPRO-ADMIN-STERGERE-APLICATIE.zip'
       - 'scripts/patch_site_notifications.py'
+      - 'supabase/dmdsmpro-website-setup.sql'
       - '.github/workflows/inspect-original-zip.yml'
   workflow_dispatch:
 permissions:
