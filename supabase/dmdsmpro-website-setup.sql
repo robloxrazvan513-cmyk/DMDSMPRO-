@@ -126,20 +126,20 @@ using (id = (select auth.uid()))
 with check (id = (select auth.uid()));
 
 drop policy if exists "profiles_founder_manage_access" on public.profiles;
-create policy "profiles_founder_manage_access" on public.profiles for update to authenticated
-using ((select private.has_any_role(array['founder'])) and id <> (select auth.uid()))
-with check ((select private.has_any_role(array['founder'])) and id <> (select auth.uid()));
-
-grant update(username,display_name,avatar_url,role,active) on public.profiles to authenticated;
+revoke update(role,active) on public.profiles from authenticated;
+grant update(username,display_name,avatar_url) on public.profiles to authenticated;
 grant select on public.profiles to authenticated;
 
-create or replace function public.admin_set_user_access(
+create or replace function private.admin_set_user_access(
   target_user uuid, new_role text, new_active boolean, target_email text
-) returns void language plpgsql security invoker set search_path = ''
+) returns void language plpgsql security definer set search_path = ''
 as $$
 declare existing_email text;
 begin
-  if not (select private.has_any_role(array['founder'])) then
+  if not exists (
+    select 1 from public.profiles
+    where id = (select auth.uid()) and active = true and role = 'founder'
+  ) then
     raise exception 'Doar fondatorul poate modifica rolurile și aprobarea conturilor.';
   end if;
   if target_user = (select auth.uid()) then
@@ -155,6 +155,15 @@ begin
   update public.profiles set role=new_role, active=new_active, updated_at=now() where id=target_user;
   if not found then raise exception 'Profilul nu a fost găsit.'; end if;
 end;
+$$;
+revoke all on function private.admin_set_user_access(uuid,text,boolean,text) from public, anon;
+grant execute on function private.admin_set_user_access(uuid,text,boolean,text) to authenticated;
+
+create or replace function public.admin_set_user_access(
+  target_user uuid, new_role text, new_active boolean, target_email text
+) returns void language sql security invoker set search_path = ''
+as $$
+  select private.admin_set_user_access(target_user,new_role,new_active,target_email);
 $$;
 revoke all on function public.admin_set_user_access(uuid,text,boolean,text) from public, anon;
 grant execute on function public.admin_set_user_access(uuid,text,boolean,text) to authenticated;
