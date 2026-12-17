@@ -49,6 +49,10 @@ with tempfile.TemporaryDirectory() as tmp:
             changed_config_files.append(candidate.relative_to(root).as_posix())
     if not changed_config_files:
         raise SystemExit("Nu am găsit configurația Supabase veche în arhivă; opresc ca să nu livrez un site neconectat.")
+    for old_value, new_value in replacements.items():
+        html = html.replace(old_value, new_value)
+        app = app.replace(old_value, new_value)
+        css = css.replace(old_value, new_value)
 
     tab_marker = '<button class="tab" data-tab="players">Jucători</button>'
     tab_replacement = tab_marker + '<button class="tab" data-tab="notifications" hidden>Notificări</button>'
