@@ -19,6 +19,8 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 .protected-media::after{content:attr(data-watermark);position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;white-space:normal;overflow-wrap:anywhere;font-weight:900;font-size:clamp(16px,3vw,30px);letter-spacing:2px;color:rgba(255,255,255,.55);text-shadow:0 2px 5px rgba(0,0,0,.9);transform:rotate(-18deg);pointer-events:none;user-select:none;background:repeating-linear-gradient(135deg,transparent 0 105px,rgba(0,0,0,.025) 106px 107px)}
 .protected-media img{pointer-events:auto}
 
+
+.livebox{display:grid;gap:12px}.livevideo{width:100%;aspect-ratio:16/9;background:#080a10;border:1px solid var(--line);border-radius:14px;object-fit:contain}.livecontrols{display:flex;gap:8px;flex-wrap:wrap}.livecontrols .btn{flex:1;min-width:120px}.livehint{font-size:12px;color:var(--muted);min-height:20px}.livebadge{display:inline-flex;align-items:center;gap:6px;color:#ff7798;font-size:11px;font-weight:900;letter-spacing:1px}.livebadge:before{content:'';width:8px;height:8px;border-radius:50%;background:#ff477e;box-shadow:0 0 12px #ff477e}
 </style></head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="index.html"><span class="logo">P</span>PULS</a><nav class="navlinks"><a href="#feed">Comunitate</a><a href="#live">LIVE</a><a href="#rules">Reguli</a></nav><div class="navright"><a class="btn secondary" href="index.html">DMDSMPRO</a><button class="btn" id="loginOpen">Conectare</button><button class="btn primary hidden" id="logoutBtn">Ieșire</button></div></div></header>
@@ -37,7 +39,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <section class="panel staff hidden" id="staffPanel"><div class="sectiontitle"><div><div class="eyebrow">MODERARE</div><h2>Postări în așteptare</h2></div><span class="status">STAFF</span></div><div id="pendingPosts">Se încarcă…</div><div class="sectiontitle"><h2>Comentarii în așteptare</h2></div><div id="pendingComments">Se încarcă…</div><div class="sectiontitle"><h2>Raportări</h2></div><div id="reportsList">Se încarcă…</div></section>
 </section>
 <aside class="side"><section class="panel sidecard"><div class="eyebrow">BINE AI VENIT</div><h3>Comunitatea PULS</h3><p>Postează doar conținut propriu sau pentru care ai permisiune. Respectă intimitatea celorlalți.</p><button class="btn" id="sideLogin">Conectează-te</button><div class="statusline" id="accountStatus">Nu ești conectat.</div></section>
-<section class="panel sidecard liveplaceholder" id="live"><span class="status">LIVE • ÎN CURÂND</span><h3>Transmisiuni live</h3><p>Zona LIVE va fi activată după conectarea unui furnizor video și a moderării în timp real.</p><button class="btn" disabled>Indisponibil momentan</button></section>
+<section class="panel sidecard liveplaceholder" id="live"><span class="livebadge">PULS LIVE</span><h3>Transmisiuni live</h3><p>Pornește camera și microfonul sau intră să urmărești transmisia unui membru. Ai nevoie de cont și permisiunea browserului.</p><div class="livebox"><video id="livePreview" class="livevideo" autoplay muted playsinline></video><div class="livecontrols"><button class="btn primary" id="startLiveBtn">Pornește LIVE</button><button class="btn" id="stopLiveBtn" disabled>Oprește LIVE</button><button class="btn" id="watchLiveBtn">Urmărește LIVE</button><button class="btn" id="leaveLiveBtn" disabled>Ieși din LIVE</button></div><div class="livehint" id="liveStatus">Conectează-te pentru a folosi LIVE.</div><div class="livehint" id="liveViewers">0 spectatori conectați</div></div></section>
 <section class="panel sidecard" id="rules"><h3>Reguli rapide</h3><ul><li>Fără violență explicită sau conținut periculos.</li><li>Fără hărțuire, amenințări sau date personale.</li><li>Nu publica imagini cu alte persoane fără acord.</li><li>Raportează conținutul care încalcă regulile.</li></ul></section></aside></div>
 <div class="notice"><b>Siguranță:</b> PULS este o comunitate generală, nu un serviciu pentru adulți. Nu încărca acte de identitate, imagini intime sau conținut violent. Fotografiile sunt limitate la JPG, PNG și WEBP și sunt verificate înainte de publicare.</div>
 </main><footer class="wrap footer">© 2026 PULS • Comunitatea DMDSMPRO · <a href="index.html">Înapoi la DMDSMPRO</a></footer>
@@ -49,6 +51,58 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
  const $=id=>document.getElementById(id);
  const client=window.DMD_CONFIG?.supabaseUrl&&window.DMD_CONFIG?.supabaseAnonKey&&window.supabase?window.supabase.createClient(window.DMD_CONFIG.supabaseUrl,window.DMD_CONFIG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
  let session=null,staff=false,reportTarget=null,channel=null;
+ let liveChannel=null,localLiveStream=null,liveMode=null,livePeers=new Map(),liveCandidates=new Map(),liveRoomJoined=false;
+ const liveRoom='puls-live-main-v1';
+ const liveStatus=message=>{const el=$('liveStatus');if(el)el.textContent=message;};
+ const liveSend=async payload=>{if(liveChannel&&liveRoomJoined)await liveChannel.send({type:'broadcast',event:'signal',payload:{...payload,from:session?.user?.id||'guest'}});};
+ function liveClosePeers(){for(const pc of livePeers.values())pc.close();livePeers.clear();liveCandidates.clear();}
+ async function liveJoinChannel(mode){
+   if(liveChannel)await client.removeChannel(liveChannel);
+   liveRoomJoined=false;liveMode=mode;
+   liveChannel=client.channel(liveRoom,{config:{broadcast:{self:false},presence:{key:session.user.id}}});
+   liveChannel.on('broadcast',{event:'signal'},async({payload})=>{
+     if(!payload||payload.from===session?.user?.id)return;
+     if(payload.type==='offer'&&liveMode==='host'){
+       const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+       livePeers.set(payload.from,pc);
+       localLiveStream.getTracks().forEach(track=>pc.addTrack(track,localLiveStream));
+       pc.onicecandidate=e=>{if(e.candidate)liveSend({type:'candidate',to:payload.from,candidate:e.candidate});};
+       pc.onconnectionstatechange=()=>{if(['failed','closed','disconnected'].includes(pc.connectionState)){pc.close();livePeers.delete(payload.from);updateLiveViewers();}};
+       await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+       const queued=liveCandidates.get(payload.from)||[];for(const c of queued)await pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});liveCandidates.delete(payload.from);
+       const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await liveSend({type:'answer',to:payload.from,sdp:pc.localDescription});updateLiveViewers();
+     }else if(payload.type==='answer'&&liveMode==='viewer'&&payload.to===session.user.id){
+       const pc=livePeers.get(payload.from);if(pc){await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));const queued=liveCandidates.get(payload.from)||[];for(const c of queued)await pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});liveCandidates.delete(payload.from);}
+     }else if(payload.type==='candidate'&&(payload.to===session?.user?.id||(liveMode==='host'&&payload.to==='host'))){
+       const pc=livePeers.get(payload.from)||livePeers.get('host');if(pc?.remoteDescription)await pc.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(()=>{});else{const q=liveCandidates.get(payload.from)||[];q.push(payload.candidate);liveCandidates.set(payload.from,q);}
+     }else if(payload.type==='stop'&&liveMode==='viewer'){
+       liveClosePeers();$('livePreview').srcObject=null;liveStatus('Transmisia s-a încheiat.');$('leaveLiveBtn').disabled=true;
+     }
+   });
+   liveChannel.on('presence',{event:'sync'},()=>{const entries=Object.values(liveChannel.presenceState()).flat();const host=entries.find(x=>x.mode==='host');const viewers=entries.filter(x=>x.mode==='viewer').length;$('liveViewers').textContent=viewers+' spectatori conectați'+(host?' • LIVE activ':' • nimeni nu transmite');});
+   return new Promise((resolve,reject)=>{liveChannel.subscribe(async status=>{if(status==='SUBSCRIBED'){liveRoomJoined=true;await liveChannel.track({mode,name:displayName(session.user)});resolve(true);}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){liveStatus('Conectarea la LIVE a eșuat. Verifică Realtime în Supabase.');reject(new Error(status));}});});
+ }
+ async function startLive(){
+   if(!session)return liveStatus('Conectează-te înainte să pornești LIVE.');
+   if(!navigator.mediaDevices?.getUserMedia)return liveStatus('Camera nu este disponibilă. Deschide site-ul prin HTTPS în Chrome.');
+   $('startLiveBtn').disabled=true;
+   try{localLiveStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:true});$('livePreview').srcObject=localLiveStream;await liveJoinChannel('host');$('stopLiveBtn').disabled=false;liveStatus('Ești LIVE! Lasă pagina deschisă. Spectatorii pot intra cu butonul Urmărește LIVE.');}
+   catch(e){if(localLiveStream)localLiveStream.getTracks().forEach(t=>t.stop());localLiveStream=null;$('livePreview').srcObject=null;$('startLiveBtn').disabled=false;liveStatus('Nu am putut porni camera/microfonul: '+(e.message||e));}
+ }
+ async function stopLive(){
+   if(liveMode==='host')await liveSend({type:'stop'});
+   liveClosePeers();if(localLiveStream)localLiveStream.getTracks().forEach(t=>t.stop());localLiveStream=null;
+   if(liveChannel){await client.removeChannel(liveChannel);liveChannel=null;}liveRoomJoined=false;liveMode=null;$('livePreview').srcObject=null;$('startLiveBtn').disabled=!session;$('stopLiveBtn').disabled=true;$('leaveLiveBtn').disabled=true;liveStatus('Transmisia a fost oprită.');
+ }
+ async function watchLive(){
+   if(!session)return liveStatus('Conectează-te pentru a urmări LIVE.');
+   $('watchLiveBtn').disabled=true;
+   try{await liveJoinChannel('viewer');const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});livePeers.set('host',pc);pc.addTransceiver('video',{direction:'recvonly'});pc.addTransceiver('audio',{direction:'recvonly'});pc.ontrack=e=>{if(e.streams[0])$('livePreview').srcObject=e.streams[0];};pc.onicecandidate=e=>{if(e.candidate)liveSend({type:'candidate',to:'host',candidate:e.candidate});};const offer=await pc.createOffer();await pc.setLocalDescription(offer);await liveSend({type:'offer',to:'host',sdp:pc.localDescription});$('leaveLiveBtn').disabled=false;liveStatus('Se caută transmisia LIVE… dacă nu apare, verifică dacă cineva transmite.');}
+   catch(e){liveStatus('Nu am putut intra în LIVE: '+(e.message||e));$('watchLiveBtn').disabled=false;}
+ }
+ async function leaveLive(){liveClosePeers();if(liveChannel){await client.removeChannel(liveChannel);liveChannel=null;}liveRoomJoined=false;liveMode=null;$('livePreview').srcObject=null;$('watchLiveBtn').disabled=false;$('leaveLiveBtn').disabled=true;liveStatus('Ai ieșit din transmisie.');}
+ function updateLiveViewers(){if(liveMode==='host')$('liveViewers').textContent=livePeers.size+' conexiuni video';}
+
  const staffRoles=['founder','cofounder','manager','administrator','moderator'];
  const safeText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const mediaUrl=path=>path?client.storage.from('puls-media').getPublicUrl(path).data.publicUrl:'';
@@ -84,6 +138,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
  document.addEventListener('click',async e=>{const t=e.target;if(t.dataset.reportPost)openReport('post',t.dataset.reportPost);if(t.dataset.deletePost){if(!confirm('Sigur vrei să ștergi definitiv postarea și fotografia atașată?'))return;const {data:post,error:readError}=await client.from('puls_posts').select('media_path').eq('id',t.dataset.deletePost).maybeSingle();if(readError){alert('Nu am putut verifica fotografia: '+readError.message);return;}const {data:deleted,error}=await client.from('puls_posts').delete().eq('id',t.dataset.deletePost).select('id');if(error)alert('Nu am putut șterge postarea: '+error.message);else if(!deleted?.length)alert('Postarea nu a fost ștearsă: contul nu are permisiune pentru această postare. Reîncarcă pagina și încearcă din nou.');else{let mediaMessage='';if(post?.media_path){const {error:mediaError}=await client.storage.from('puls-media').remove([post.media_path]);if(mediaError)mediaMessage=' Postarea a fost ștearsă, dar fotografia nu a putut fi eliminată din stocare: '+mediaError.message;}await loadPosts();if(staff)await loadModeration();if(mediaMessage)alert(mediaMessage);}}if(t.dataset.approvePost)await moderate('puls_posts',t.dataset.approvePost,'published');if(t.dataset.hidePost)await moderate('puls_posts',t.dataset.hidePost,'hidden');if(t.dataset.approveComment)await moderate('puls_comments',t.dataset.approveComment,'published');if(t.dataset.hideComment)await moderate('puls_comments',t.dataset.hideComment,'hidden');if(t.dataset.resolveReport){const {error}=await client.from('puls_reports').update({status:'resolved'}).eq('id',t.dataset.resolveReport);if(error)alert(error.message);else await loadModeration();}});
  document.addEventListener('submit',async e=>{const form=e.target.closest('[data-comment-form]');if(!form)return;e.preventDefault();if(!session)return;const input=form.querySelector('input'),body=input.value.trim();if(!body)return;const {error}=await client.from('puls_comments').insert({post_id:form.dataset.commentForm,author_id:session.user.id,author_name:displayName(session.user),body,status:'pending'});if(error)alert('Comentariul nu a putut fi trimis: '+error.message);else{input.value='';await loadPosts();}});
  async function sync(s){session=s;setAuthUI();await loadRole();await loadPosts();}
+ $('startLiveBtn').addEventListener('click',startLive);$('stopLiveBtn').addEventListener('click',stopLive);$('watchLiveBtn').addEventListener('click',watchLive);$('leaveLiveBtn').addEventListener('click',leaveLive);
  if(client){client.auth.onAuthStateChange((_event,s)=>setTimeout(()=>sync(s),0));client.auth.getSession().then(({data})=>sync(data.session));channel=client.channel('puls-live-posts').on('postgres_changes',{event:'*',schema:'public',table:'puls_posts'},()=>loadPosts()).on('postgres_changes',{event:'*',schema:'public',table:'puls_comments'},()=>loadPosts()).subscribe();}else{$('postFeed').innerHTML='<div class="empty">Setările Supabase lipsesc din js/config.js.</div>';}
 })();
 </script></body></html>
