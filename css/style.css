@@ -107,3 +107,5 @@ footer .brand-logo{width:42px;height:42px}
 .reviews-bottom{display:flex;justify-content:center;margin-top:25px}
 @media(max-width:900px){.home-review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.home-review-grid{grid-template-columns:1fr}.home-review-description{min-height:0}.home-reviews .section-head{align-items:flex-start}}
+
+.review-images video{width:180px;max-height:150px;object-fit:contain;background:#08060d;border-radius:10px;border:1px solid #49365a}.home-review-evidence video{width:100%;max-height:180px;object-fit:contain;background:#08060d;border-radius:9px;border:1px solid #49365a}
