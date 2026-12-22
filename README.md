@@ -24,7 +24,7 @@ Site-ul include interfață de chat, dictare prin microfon și citirea răspunsu
 
 1. Intră în Cloudflare → Workers & Pages și creează un Worker numit `dmdsmpro-ultimate-coach`.
 2. Încarcă `worker/src/index.js` și configurează binding-ul Workers AI cu numele `AI` (sau publică proiectul cu Wrangler folosind `worker/wrangler.toml`).
-3. După publicare, copiază URL-ul Worker-ului și pune-l în `js/config.js` la `coachApiUrl`.
+3. Worker-ul este deja publicat la `https://dmdsmpro-ultimate-coach.razvannb2.workers.dev` și URL-ul este configurat în `js/config.js`.
 4. Testează microfonul în Chrome și permite accesul când browserul întreabă.
 
 Workers AI poate avea limite și costuri în funcție de plan și utilizare. Nu pune chei private în codul site-ului.
