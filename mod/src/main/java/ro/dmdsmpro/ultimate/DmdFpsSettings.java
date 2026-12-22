@@ -7,6 +7,11 @@ import net.minecraft.client.ParticleStatus;
 /** Safe client-only visual settings. No combat or network manipulation. */
 public final class DmdFpsSettings {
     private static boolean enabled;
+    private static boolean captured;
+    private static ParticleStatus oldParticles;
+    private static CloudStatus oldClouds;
+    private static boolean oldEntityShadows;
+    private static boolean oldAmbientOcclusion;
 
     private DmdFpsSettings() {}
 
@@ -15,25 +20,33 @@ public final class DmdFpsSettings {
     }
 
     public static void toggleProfile() {
-        enabled = !enabled;
-        apply();
+        setEnabled(!enabled);
     }
 
     public static void setEnabled(boolean value) {
-        enabled = value;
-        apply();
-    }
-
-    public static void apply() {
         Minecraft client = Minecraft.getInstance();
-        if (client == null || client.options == null) return;
+        if (client == null || client.options == null || enabled == value) return;
 
-        if (enabled) {
+        if (value) {
+            oldParticles = client.options.particles().get();
+            oldClouds = client.options.cloudStatus().get();
+            oldEntityShadows = client.options.entityShadows().get();
+            oldAmbientOcclusion = client.options.ambientOcclusion().get();
+            captured = true;
+
             client.options.particles().set(ParticleStatus.MINIMAL);
             client.options.cloudStatus().set(CloudStatus.OFF);
             client.options.entityShadows().set(false);
             client.options.ambientOcclusion().set(false);
+        } else if (captured) {
+            client.options.particles().set(oldParticles);
+            client.options.cloudStatus().set(oldClouds);
+            client.options.entityShadows().set(oldEntityShadows);
+            client.options.ambientOcclusion().set(oldAmbientOcclusion);
+            captured = false;
         }
+
+        enabled = value;
         client.options.save();
     }
 
