@@ -1,38 +1,42 @@
-# DMDSMPRO ULTIMATE — Fabric mod
+# DMDSMPRO PvP FPS BOOST — Fabric
 
-The same client mod is built as two separate JAR files:
+Client-side visual optimization and PvP coaching mod. The same source is built into two separate JARs:
 
 - Minecraft Java **1.21.4**
 - Minecraft Java **1.21.11**
 
-## Included commands
+## Commands
 
-- `/dmdinfo` — shows the mod status, commands and DMDSMPRO website.
-- `/dmdcoach` — cycles through PvP training tips for Sword, Axe, Mace, Elytra, Crystal, Bow, Shield, Trident, UHC and Netherite.
+- `/dmdfps` — opens the in-game settings menu.
+- `/dmdfps on` — enables the PvP FPS profile.
+- `/dmdfps off` — disables the profile (it does not restore previous settings; change individual options in Minecraft settings if needed).
+- `/dmdinfo` — shows mod information.
+- `/dmdcoach` — shows a PvP practice tip.
 
-This is a client-side training companion. It does not automate combat, change reach, or provide cheats.
+## Settings changed by the profile
+
+- Particles: Minimal
+- Clouds: Off
+- Entity shadows: Off
+- Ambient occlusion / smooth lighting: Off
+
+These are ordinary client graphics settings. The mod does not change reach, attack speed, knockback, movement, hit registration, packets, or server state. It does not replace Sodium, Lithium, FerriteCore, EntityCulling, or ImmediatelyFast.
 
 ## Build
 
-Use Java 21. From this folder:
+Java 21 is required. GitHub Actions builds both Minecraft versions separately when files in `mod/` change or when the workflow is started manually.
 
-```bash
-gradle build
-```
+Artifacts are named:
 
-To build the 1.21.4 variant manually:
+- `DMDSMPRO-Fabric-MC-1.21.4`
+- `DMDSMPRO-Fabric-MC-1.21.11`
 
-```bash
-gradle -Pminecraft_version=1.21.4 -Ploom_version=1.9.2 -Ploader_version=0.16.9 -Pfabric_version=0.115.1+1.21.4 build
-```
+Each artifact contains the mod JAR. Download the matching artifact ZIP from the Actions run, extract the JAR, and put it in the launcher's `mods` folder together with Fabric API.
 
-The CI workflow builds both versions and publishes each JAR as a separate downloadable artifact.
+## Zalith and Mojo
 
+Use the Minecraft Java profile with Fabric Loader matching the game version. Put the matching JAR in that profile's `mods` directory. Zalith/Mojo support depends on their version and renderer; the mod itself targets Fabric Java Edition, not Bedrock.
 
-## Instalare
-1. Instalează Fabric Loader pentru versiunea Minecraft dorită și Fabric API.
-2. Copiază JAR-ul DMDSMPRO ULTIMATE în folderul `mods` al jocului.
-3. Pornește Minecraft.
-4. În chat folosește `/dmdinfo` sau `/dmdcoach`.
+## Notes
 
-Notă: această versiune este un companion client-side pentru sfaturi PvP. Asocierea contului Minecraft cu site-ul, XP-ul și statisticile PvP online nu sunt încă implementate în acest JAR.
+The FPS profile changes visual settings only. It cannot guarantee a fixed FPS increase; results depend on device, renderer, shader packs, resource packs, and other mods.
