@@ -104,6 +104,14 @@ class MainActivity : Activity() {
             }
         }
         box.addView(login, LinearLayout.LayoutParams(-1, 50).apply { topMargin = 16 })
+        val demo = Button(this).apply {
+            text = if (english) "Enter as player (Demo)" else "Intră ca jucător (Demo)"
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            background = shape(Color.rgb(65, 48, 91), 16f)
+            setOnClickListener { showHome() }
+        }
+        box.addView(demo, LinearLayout.LayoutParams(-1, 50).apply { topMargin = 10 })
         p.addView(box)
         val lang = Button(this).apply {
             text = if (english) "Română" else "English"; isAllCaps = false
