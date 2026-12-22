@@ -122,7 +122,7 @@ renderModes();renderMissions();renderProgress();renderRanks();
 // Centru de notificări conectat la anunțurile publicate în Supabase.
 const notificationBell=document.querySelector('#notificationBell'),notificationPanel=document.querySelector('#notificationPanel'),notificationList=document.querySelector('#notificationList'),notificationCount=document.querySelector('#notificationCount'),enableNotificationsButton=document.querySelector('#enableNotifications'),notificationReadButton=document.querySelector('#markNotificationsRead'),announcementForm=document.querySelector('#announcementForm'),announcementAdminStatus=document.querySelector('#announcementAdminStatus');
 let announcementRows=[],announcementChannel=null,notificationReadIds=new Set(),notificationUserId=null;
-function escapeNotificationText(value){return String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[ch]));}
+function escapeNotificationText(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;');}
 function readStorageKey(){return 'dmd_announcement_reads_'+(notificationUserId||'guest');}
 function loadReadIds(){try{notificationReadIds=new Set(JSON.parse(localStorage.getItem(readStorageKey())||'[]'));}catch{notificationReadIds=new Set();}}
 function saveReadIds(){localStorage.setItem(readStorageKey(),JSON.stringify([...notificationReadIds]));}
