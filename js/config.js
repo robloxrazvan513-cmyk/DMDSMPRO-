@@ -1,6 +1,6 @@
-/* Completează doar cu URL-ul proiectului și cheia anon/publică Supabase.
-   Nu introduce niciodată service_role, parole sau chei private aici. */
+/* Cheia publishable este destinata browserului. Nu introduce service_role sau secrete aici. */
 window.DMD_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: "",\n  // Endpointul tău Cloudflare Worker AI, fără chei secrete în browser.\n  coachApiUrl: "https://dmdsmpro-ultimate-coach.razvannb2.workers.dev"
+  supabaseUrl: "https://nckyaqngzvnsbqaptvgj.supabase.co",
+  supabaseAnonKey: "sb_publishable_FiiAAEAuoCY36DMBGsMKew_n3Zu8iws",
+  coachApiUrl: "https://dmdsmpro-ultimate-coach.razvannb2.workers.dev"
 };
