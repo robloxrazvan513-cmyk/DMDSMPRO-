@@ -23,7 +23,7 @@ async function loadHomepageReviews(){
     const desc=document.createElement('p');desc.className='home-review-description';desc.textContent=r.description;
     card.append(head,tag,category,desc);
     const evidence=(r.evidence_urls||[]).filter(safe).slice(0,3);
-    if(evidence.length){const strip=document.createElement('div');strip.className='home-review-evidence';evidence.forEach(url=>{if(/\\.(mp4|webm|mov)(?:$|[?#])/i.test(url)){const video=document.createElement('video');video.src=url;video.controls=true;video.preload='metadata';video.playsInline=true;video.setAttribute('aria-label','Videoclip dovadă');strip.append(video);}else{const img=document.createElement('img');img.src=url;img.alt='Dovadă foto';img.loading='lazy';strip.append(img);}});card.append(strip);}
+    if(evidence.length){const strip=document.createElement('div');strip.className='home-review-evidence';evidence.forEach(url=>{if(/\.(mp4|webm|mov)(?:$|[?#])/i.test(url)){const video=document.createElement('video');video.src=url;video.controls=true;video.preload='metadata';video.playsInline=true;video.setAttribute('aria-label','Videoclip dovadă');strip.append(video);}else{const img=document.createElement('img');img.src=url;img.alt='Dovadă foto';img.loading='lazy';strip.append(img);}});card.append(strip);}
     if(r.video_url){const video=document.createElement('a');video.className='home-review-video';video.href=safe(r.video_url)||'#';video.target='_blank';video.rel='noopener noreferrer';video.textContent='▶ Vezi videoclipul';card.append(video);}
     target.append(card);
   });
