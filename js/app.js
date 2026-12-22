@@ -142,8 +142,8 @@ if (supabaseClient) {
         }}).catch(error => console.warn('Preferința email nu a putut fi salvată:', error)), 0);
       }
       if (saveConsentButton) saveConsentButton.hidden = true;
-      if (loginButton) loginButton.textContent = 'Ești conectat Google';
-      showAuthMessage('Ești conectat Google. Nu trebuie să te autentifici din nou.');
+      if (loginButton) loginButton.textContent = 'Ești conectat ' + providerLabel;
+      showAuthMessage('Te-ai conectat cu ' + providerLabel + '. Nu trebuie să te autentifici din nou.');
       await loadAnnouncementAdmin();
     } else {
       document.querySelectorAll('.auth-fields,.auth-actions,.auth-divider,#googleLogin,#discordLogin,.consent-row').forEach(el => el.hidden = false);
