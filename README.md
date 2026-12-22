@@ -1,32 +1,26 @@
-# DMDSMPRO ULTIMATE
+# PULS — Comunitatea
 
-Platformă de antrenament Minecraft PvP, clasament și mod Fabric.
+PULS este o comunitate web pentru postări, fotografii, comentarii și raportări, cu moderare înainte de publicare.
 
-## Ce conține
-- Site responsive RO/EN cu categorii de antrenament, misiuni și clasament demonstrativ.
-- Structură Supabase pentru conturi, roluri, anunțuri și sesiuni de antrenament.
-- Schelet de mod Fabric pentru Minecraft Java 1.21.4.
+## Publicare pe GitHub Pages
+Repository-ul publică pagina principală din `index.html`. În GitHub:
+**Settings → Pages → Deploy from a branch → main → /(root)**.
 
-## Pornire site
-Deschide `index.html` sau publică repository-ul prin GitHub Pages (Settings → Pages → Deploy from branch → main → /root).
+## Backend
+Pagina folosește proiectul Supabase deja configurat în `js/config.js`.
+- Autentificare prin email și parolă.
+- Postări și comentarii trimise în verificare.
+- Fotografii JPG, PNG și WEBP, maximum 8 MB.
+- Raportări și panou de moderare pentru conturile active cu rol de staff.
+- Actualizare în timp real pentru postări și comentarii.
 
-## Conectare Supabase
-Copiază `.env.example` ca referință și completează valorile în `js/config.js` (URL și anon key). Nu pune niciodată `service_role` sau chei private în frontend. Rulează `supabase/schema.sql` în SQL Editor. Pentru a acorda OWNER, folosește instrucțiunea de la finalul SQL după ce contul a fost creat.
+Nu introduce niciodată cheia `service_role` sau alte secrete în fișierele publice. Cheia publishable/anon din frontend este destinată utilizării publice și trebuie protejată prin RLS în Supabase.
 
-Până la configurarea Supabase, clasamentul și panoul sunt în MOD DEMO și datele nu sunt salvate online.
+## Acces staff
+Accesul la moderare este acordat doar conturilor autentificate, active, care au unul dintre rolurile permise în tabelul `profiles`: founder, cofounder, manager, administrator sau moderator. Utilizatorii obișnuiți pot crea postări și comentarii, dar acestea apar public numai după aprobare.
 
-## Mod Fabric
-Vezi `mod/README.md`. Mod-ul este un proiect separat de site; nu promite FPS garantat. Performanța depinde de telefon/PC, versiunea Java, renderer și setări.
+## LIVE
+Zona LIVE este momentan o secțiune de prezentare. Transmisiunile video reale necesită un furnizor de streaming și moderare în timp real; nu este activată încă.
 
-## Antrenor AI cu voce
-
-Site-ul include interfață de chat, dictare prin microfon și citirea răspunsurilor cu vocea browserului. Pentru AI real, publică Worker-ul din `worker/`:
-
-1. Intră în Cloudflare → Workers & Pages și creează un Worker numit `dmdsmpro-ultimate-coach`.
-2. Încarcă `worker/src/index.js` și configurează binding-ul Workers AI cu numele `AI` (sau publică proiectul cu Wrangler folosind `worker/wrangler.toml`).
-3. Worker-ul este deja publicat la `https://dmdsmpro-ultimate-coach.razvannb2.workers.dev` și URL-ul este configurat în `js/config.js`.
-4. Testează microfonul în Chrome și permite accesul când browserul întreabă.
-
-Workers AI poate avea limite și costuri în funcție de plan și utilizare. Nu pune chei private în codul site-ului.
-
-Comanda modului Fabric: `/dmdcoach` afișează pe rând sfaturi PvP; `/dmdinfo` afișează informații despre mod.
+## Siguranță
+PULS este o comunitate generală. Nu încărca acte de identitate, imagini intime, date personale sau conținut violent/grafic.
