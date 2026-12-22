@@ -11,7 +11,7 @@ const marketingConsent = document.querySelector('#marketingConsent');
 const saveConsentButton = document.querySelector('#saveConsent');
 let activeSession = null;
 function showAuthMessage(message) { if (authStatus) authStatus.textContent = message; }
-function currentRedirectUrl() { return window.location.origin + window.location.pathname + window.location.search; }
+function currentRedirectUrl() { return 'https://robloxrazvan513-cmyk.github.io/DMDSMPRO/'; }
 async function saveMarketingChoice() {
   if (!supabaseClient || !activeSession?.user) return;
   const optedIn = marketingConsent.checked;
@@ -99,7 +99,7 @@ if (supabaseClient) {
         }}).catch(error => console.warn('Preferința email nu a putut fi salvată:', error)), 0);
       }
       saveConsentButton.hidden = false;
-      document.querySelector('#loginBtn').textContent = user.user_metadata?.full_name || user.email || 'Cont';
+      document.querySelector('#loginBtn').textContent = 'Conectat: ' + (user.email || user.user_metadata?.full_name || 'Cont');
       showAuthMessage('Conectat: ' + (user.email || 'cont activ'));
     } else {
       saveConsentButton.hidden = true;
