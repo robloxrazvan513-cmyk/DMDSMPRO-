@@ -111,13 +111,13 @@ if (supabaseClient) {
       if (signedInBar) signedInBar.hidden = false;
       if (signedInName) signedInName.textContent = displayName;
       if (signedInAvatar) {
-        const avatarUrl = metadata.picture || metadata.avatar_url || metadata.avatar || metadata.image_url || user.identities?.find(identity => identity.identity_data?.picture || identity.identity_data?.avatar_url)?.identity_data?.picture || user.identities?.find(identity => identity.identity_data?.avatar_url)?.identity_data?.avatar_url;
+        const identity = user.identities?.find(item => item.provider === provider) || user.identities?.find(item => item.identity_data?.picture || item.identity_data?.avatar_url || item.identity_data?.avatar);\n        const identityData = identity?.identity_data || {};\n        const avatarUrl = metadata.picture || metadata.avatar_url || metadata.avatar || metadata.image_url || identityData.picture || identityData.avatar_url || identityData.avatar || (provider === 'discord' && identityData.sub && identityData.avatar ? 'https://cdn.discordapp.com/avatars/' + identityData.sub + '/' + identityData.avatar + '.png?size=128' : '');
         signedInAvatar.replaceChildren();
         signedInAvatar.textContent = (displayName.trim().charAt(0) || 'J').toUpperCase();
         if (typeof avatarUrl === 'string' && /^https:\/\//i.test(avatarUrl)) {
           const avatarImage = document.createElement('img');
           avatarImage.src = avatarUrl;
-          avatarImage.alt = 'Poza de profil Google';
+          avatarImage.alt = 'Poza de profil ' + providerLabel;
           avatarImage.referrerPolicy = 'no-referrer';
           avatarImage.onerror = () => {
             avatarImage.remove();
