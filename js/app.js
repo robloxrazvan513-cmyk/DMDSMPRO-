@@ -234,24 +234,26 @@ announcementForm?.addEventListener('submit',async event=>{event.preventDefault()
 async function loadShowcaseItems(){
  const ids=['recentShowcaseGrid','modsShowcaseGrid','serversShowcaseGrid','galleryShowcaseGrid','collaboratorsShowcaseGrid'];
  if(!supabaseClient){ids.forEach(id=>{const n=document.getElementById(id);if(n)n.textContent='Conținutul nu este disponibil momentan.'});return}
- const {data,error}=await supabaseClient.from('showcase_items').select('id,item_type,title,description,image_url,link_url,server_ip,minecraft_version,created_at').eq('status','published').order('created_at',{ascending:false}).limit(60);
+ const [{data,error},{data:announcements, error:announcementError}]=await Promise.all([supabaseClient.from('showcase_items').select('id,item_type,title,description,image_url,link_url,server_ip,minecraft_version,created_at').eq('status','published').order('created_at',{ascending:false}).limit(60),supabaseClient.from('announcements').select('id,title,content,created_at').eq('published',true).order('created_at',{ascending:false}).limit(10)]);
  const empty='Nu există încă elemente publicate în această secțiune.';
  const targets=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
  if(error){ids.forEach(id=>{if(targets[id])targets[id].textContent='Nu am putut încărca secțiunea.'});console.warn('Showcase:',error);return}
+ const recentItems=[...(data||[]),...(!announcementError?(announcements||[]).map(a=>({id:'announcement-'+a.id,item_type:'announcement',title:a.title,description:a.content,created_at:a.created_at})):[])].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
  const safe=(value)=>{try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
  const makeCard=(item,kind='card')=>{
   const card=document.createElement('article');card.className=kind==='gallery'?'showcase-photo-card':'showcase-card';
   if(item.image_url&&safe(item.image_url)){const img=document.createElement('img');img.src=safe(item.image_url);img.alt=item.title;img.loading='lazy';card.append(img)}
   const body=document.createElement('div');body.className='showcase-card-body';
-  const tag=document.createElement('span');tag.className='showcase-tag';tag.textContent={mod:'MOD RECOMANDAT',server:'SERVER PVP',collaborator:'COLABORATOR',gallery:'DIN GALERIE'}[item.item_type]||'DMDSMPRO';body.append(tag);
+  const tag=document.createElement('span');tag.className='showcase-tag';tag.textContent={mod:'MOD RECOMANDAT',server:'SERVER PVP',collaborator:'COLABORATOR',gallery:'DIN GALERIE',announcement:'ANUNȚ NOU'}[item.item_type]||'DMDSMPRO';body.append(tag);
   const title=document.createElement(kind==='gallery'?'h3':'h3');title.textContent=item.title;body.append(title);
   if(item.description){const p=document.createElement('p');p.textContent=item.description;body.append(p)}
+  if(item.item_type==='announcement'){const date=document.createElement('small');date.className='showcase-version';date.textContent=new Date(item.created_at).toLocaleDateString('ro-RO');body.append(date)}
   if(item.minecraft_version){const v=document.createElement('small');v.className='showcase-version';v.textContent='Versiune: '+item.minecraft_version;body.append(v)}
   if(item.server_ip){const row=document.createElement('div');row.className='showcase-ip-row';const ip=document.createElement('code');ip.textContent=item.server_ip;const copy=document.createElement('button');copy.className='copy-ip';copy.type='button';copy.textContent='Copiază IP';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(item.server_ip);copy.textContent='Copiat!'}catch{copy.textContent='Selectează IP-ul';}});row.append(ip,copy);body.append(row)}
   const url=safe(item.link_url);if(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.className='showcase-link';a.textContent=item.item_type==='mod'?'Deschide / Descarcă ↗':item.item_type==='collaborator'?'Vezi colaboratorul ↗':'Deschide linkul ↗';body.append(a)}
   card.append(body);return card;
  };
- const recent=targets.recentShowcaseGrid;if(recent){recent.replaceChildren();if(!data.length)recent.textContent=empty;else data.slice(0,6).forEach(item=>recent.append(makeCard(item)))}
+ const recent=targets.recentShowcaseGrid;if(recent){recent.replaceChildren();if(!recentItems.length)recent.textContent=empty;else recentItems.slice(0,8).forEach(item=>recent.append(makeCard(item)))}
  const mapping={mod:'modsShowcaseGrid',server:'serversShowcaseGrid',gallery:'galleryShowcaseGrid',collaborator:'collaboratorsShowcaseGrid'};
  Object.entries(mapping).forEach(([type,id])=>{const target=targets[id];if(!target)return;const rows=data.filter(item=>item.item_type===type).slice(0,12);target.replaceChildren();if(!rows.length){target.textContent=empty;return}rows.forEach(item=>target.append(makeCard(item,type==='gallery'?'gallery':'card')));});
 }
