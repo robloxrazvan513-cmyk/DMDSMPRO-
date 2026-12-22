@@ -44,7 +44,6 @@ alter table public.notifications enable row level security;
 drop policy if exists "profiles read authenticated" on public.profiles;
 create policy "profiles read authenticated" on public.profiles for select to authenticated using (true);
 drop policy if exists "profile self update limited" on public.profiles;
-create policy "profile self update limited" on public.profiles for update to authenticated using (id=auth.uid()) with check (id=auth.uid() and role=(select p.role from public.profiles p where p.id=auth.uid()));
 drop policy if exists "owner manages profiles" on public.profiles;
 create policy "owner manages profiles" on public.profiles for all to authenticated using (public.is_owner()) with check (public.is_owner());
 drop policy if exists "sessions read" on public.training_sessions;
