@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 650">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#180b2d"/><stop offset="1" stop-color="#080b18"/></linearGradient><linearGradient id="blade" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#d8a5ff"/><stop offset="1" stop-color="#7c3aed"/></linearGradient><radialGradient id="glow"><stop stop-color="#c026d3" stop-opacity=".8"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient></defs>
+<rect width="900" height="650" rx="38" fill="url(#sky)"/><circle cx="690" cy="145" r="95" fill="#d9b8ff" opacity=".9"/><circle cx="690" cy="145" r="125" fill="url(#glow)"/>
+<path d="M0 430 100 330 170 395 260 275 340 405 430 300 520 410 620 280 720 410 810 320 900 410V650H0Z" fill="#15112c"/>
+<g fill="#24183e" stroke="#8b5cf6" stroke-opacity=".35" stroke-width="3"><path d="M90 420V250h55v-65h60v235z"/><path d="M670 420V230h48v-85h70v275z"/><path d="M750 420V285h45v-55h50v190z"/></g>
+<g fill="#d946ef" opacity=".8"><path d="M112 270h18v30h-18zm52-50h18v30h-18zm525 40h18v30h-18zm70-70h18v30h-18z"/></g>
+<ellipse cx="455" cy="555" rx="280" ry="55" fill="#a855f7" opacity=".16"/><circle cx="455" cy="355" r="205" fill="url(#glow)" opacity=".55"/>
+<!-- voxel warrior -->
+<g stroke="#090713" stroke-width="10" stroke-linejoin="round"><path fill="#171326" d="M350 320h210v190H350z"/><path fill="#2c1748" d="M325 340h70v155h-70zm190 0h70v155h-70z"/><path fill="#080b16" d="M370 490h75v105h-75zm105 0h75v105h-75z"/><path fill="#b879f5" d="M365 220h180v145H365z"/><path fill="#e7c9ff" d="M385 255h42v35h-42zm100 0h42v35h-42z"/><path fill="#21112f" d="M425 310h60v22h-60z"/><path fill="#171326" d="M345 195h220v45H345z"/><path fill="#3c1b65" d="M380 165h150v45H380z"/></g>
+<!-- sword -->
+<g transform="translate(590 285) rotate(34)"><path d="M0 0 22-150 42-160 35 5z" fill="url(#blade)" stroke="#f3d9ff" stroke-width="5"/><path d="M-25 8h90v18h-90z" fill="#d8a5ff"/><path d="M5 25h35v75H5z" fill="#6b3b91"/><path d="M0 92h45v18H0z" fill="#f0abfc"/></g>
+<g fill="#fff" opacity=".75"><circle cx="220" cy="150" r="4"/><circle cx="300" cy="100" r="3"/><circle cx="810" cy="220" r="4"/><circle cx="600" cy="65" r="3"/><circle cx="125" cy="200" r="3"/></g>
+<path d="M60 570h780" stroke="#a855f7" stroke-opacity=".5" stroke-width="2"/><text x="65" y="615" fill="#e9d5ff" font-family="Arial,sans-serif" font-size="22" letter-spacing="7">DMDSMPRO • PVP ARENA</text>
+</svg>
