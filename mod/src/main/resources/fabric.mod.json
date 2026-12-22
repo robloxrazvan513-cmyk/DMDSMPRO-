@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "dmdsmpro_ultimate",
+  "version": "${version}",
+  "name": "DMDSMPRO ULTIMATE",
+  "description": "Minecraft PvP training companion and client utilities.",
+  "authors": ["DMDSMPRO"],
+  "environment": "client",
+  "entrypoints": { "client": ["ro.dmdsmpro.ultimate.DmdUltimateClient"] },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.4", "java": ">=21", "fabric-api": "*" }
+}

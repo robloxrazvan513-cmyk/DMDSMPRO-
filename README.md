@@ -1,8 +1,19 @@
-# DMDSMPRO Android
+# DMDSMPRO ULTIMATE
 
-Android companion app for DMDSMPRO. The app loads the existing DMDSMPRO website and shares its backend data.
+Platformă de antrenament Minecraft PvP, clasament și mod Fabric.
 
-## Build APK
-Open GitHub Actions, select **Build DMDSMPRO APK**, press **Run workflow**, then download the `DMDSMPRO-Android-APK` artifact after a successful run.
+## Ce conține
+- Site responsive RO/EN cu categorii de antrenament, misiuni și clasament demonstrativ.
+- Structură Supabase pentru conturi, roluri, anunțuri și sesiuni de antrenament.
+- Schelet de mod Fabric pentru Minecraft Java 1.21.4.
 
-The Android shell includes Romanian/English preference switching, light/dark preference switching, web navigation, file selection, and runtime camera/microphone permission handling. Full translation and styling of every website page require the website frontend to listen for the `dmdsmpro:preferences` event; this Android-only repository does not change the website.
+## Pornire site
+Deschide `index.html` sau publică repository-ul prin GitHub Pages (Settings → Pages → Deploy from branch → main → /root).
+
+## Conectare Supabase
+Copiază `.env.example` ca referință și completează valorile în `js/config.js` (URL și anon key). Nu pune niciodată `service_role` sau chei private în frontend. Rulează `supabase/schema.sql` în SQL Editor. Pentru a acorda OWNER, folosește instrucțiunea de la finalul SQL după ce contul a fost creat.
+
+Până la configurarea Supabase, clasamentul și panoul sunt în MOD DEMO și datele nu sunt salvate online.
+
+## Mod Fabric
+Vezi `mod/README.md`. Mod-ul este un proiect separat de site; nu promite FPS garantat. Performanța depinde de telefon/PC, versiunea Java, renderer și setări.

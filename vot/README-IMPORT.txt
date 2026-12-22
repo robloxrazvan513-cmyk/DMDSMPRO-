@@ -1,1 +1,0 @@
-Proiectul de votare a fost importat din arhiva furnizata de utilizator. Vezi README.txt pentru configurare si publicare.
