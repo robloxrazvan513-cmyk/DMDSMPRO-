@@ -2,5 +2,5 @@
    Nu introduce niciodată service_role, parole sau chei private aici. */
 window.DMD_CONFIG = {
   supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseAnonKey: "",\n  // Endpointul tău Cloudflare Worker AI, fără chei secrete în browser.\n  coachApiUrl: ""
 };
