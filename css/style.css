@@ -62,3 +62,9 @@ footer{background:#090711}
  footer{padding:25px 6vw}
 }
 @media(min-width:1200px){.hero{padding-left:10vw;padding-right:10vw}.section{padding-left:10vw;padding-right:10vw}}
+
+/* Official DMDSMPRO logo */
+.brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none}
+.brand-logo{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 0 12px #a855f7aa);border-radius:50%}
+footer .brand-logo{width:42px;height:42px}
+@media(max-width:520px){.brand-logo{width:36px;height:36px}.brand{gap:7px}}
