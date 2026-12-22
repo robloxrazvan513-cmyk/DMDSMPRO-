@@ -2,7 +2,7 @@ package ro.dmdsmpro.ultimate;
 
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.ParticleStatus;
+import net.minecraft.server.level.ParticleStatus;
 
 /** Safe client-only visual settings. No combat or network manipulation. */
 public final class DmdFpsSettings {
