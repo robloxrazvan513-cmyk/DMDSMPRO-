@@ -46,10 +46,13 @@ document.querySelector('#emailSignup')?.addEventListener('click', async () => {
   const email = emailInput.value.trim(), password = passwordInput.value;
   if (!email || !password) return showAuthMessage('Introdu emailul și parola.');
   if (password.length < 8) return showAuthMessage('Parola trebuie să aibă cel puțin 8 caractere.');
+  const captchaToken = window.dmdTurnstileToken;
+  if (!captchaToken) return showAuthMessage('Bifează verificarea Cloudflare anti-bot înainte de creare contului.');
   showAuthMessage('Creez contul…');
   const { data, error } = await supabaseClient.auth.signUp({
     email, password,
     options: {
+      captchaToken,
       emailRedirectTo: currentRedirectUrl(),
       data: {
         marketing_emails_opt_in: marketingConsent.checked,
@@ -57,6 +60,8 @@ document.querySelector('#emailSignup')?.addEventListener('click', async () => {
       }
     }
   });
+  if (window.turnstile && window.dmdTurnstileWidgetId !== undefined) window.turnstile.reset(window.dmdTurnstileWidgetId);
+  window.dmdTurnstileToken = '';
   if (error) showAuthMessage('Nu am putut crea contul: ' + error.message);
   else if (data.session) showAuthMessage('Cont creat și conectat cu succes.');
   else showAuthMessage('Cont creat! Verifică emailul și apasă linkul de confirmare pentru activare.');
