@@ -111,7 +111,9 @@ if (supabaseClient) {
       if (signedInBar) signedInBar.hidden = false;
       if (signedInName) signedInName.textContent = displayName;
       if (signedInAvatar) {
-        const identity = user.identities?.find(item => item.provider === provider) || user.identities?.find(item => item.identity_data?.picture || item.identity_data?.avatar_url || item.identity_data?.avatar);\n        const identityData = identity?.identity_data || {};\n        const avatarUrl = metadata.picture || metadata.avatar_url || metadata.avatar || metadata.image_url || identityData.picture || identityData.avatar_url || identityData.avatar || (provider === 'discord' && identityData.sub && identityData.avatar ? 'https://cdn.discordapp.com/avatars/' + identityData.sub + '/' + identityData.avatar + '.png?size=128' : '');
+        const identity = user.identities?.find(item => item.provider === provider) || user.identities?.find(item => item.identity_data?.picture || item.identity_data?.avatar_url || item.identity_data?.avatar);
+        const identityData = identity?.identity_data || {};
+        const avatarUrl = metadata.picture || metadata.avatar_url || metadata.avatar || metadata.image_url || identityData.picture || identityData.avatar_url || identityData.avatar || (provider === 'discord' && identityData.sub && identityData.avatar ? 'https://cdn.discordapp.com/avatars/' + identityData.sub + '/' + identityData.avatar + '.png?size=128' : '');
         signedInAvatar.replaceChildren();
         signedInAvatar.textContent = (displayName.trim().charAt(0) || 'J').toUpperCase();
         if (typeof avatarUrl === 'string' && /^https:\/\//i.test(avatarUrl)) {
