@@ -81,21 +81,36 @@ saveConsentButton?.addEventListener('click', saveMarketingChoice);
 marketingConsent?.addEventListener('change', () => {
   if (activeSession?.user) saveConsentButton.hidden = false;
 });
-document.querySelector('#logoutBtn')?.addEventListener('click', async () => {
+async function logoutCurrentAccount() {
   if (!supabaseClient) return;
   const { error } = await supabaseClient.auth.signOut({ scope: 'local' });
   showAuthMessage(error ? 'Eroare la deconectare: ' + error.message : 'Te-ai deconectat.');
-  if (!error) authDialog.close();
-});
+  if (!error && authDialog?.open) authDialog.close();
+}
+document.querySelector('#logoutBtn')?.addEventListener('click', logoutCurrentAccount);
+document.querySelector('#headerLogoutBtn')?.addEventListener('click', logoutCurrentAccount);
 if (supabaseClient) {
   const syncAccountUI = async (session, event = 'INITIAL_SESSION') => {
     activeSession = session || null;
     const loginButton = document.querySelector('#loginBtn');
+    const signedInBar = document.querySelector('#signedInBar');
+    const signedInName = document.querySelector('#signedInName');
+    const signedInAvatar = document.querySelector('#signedInAvatar');
+    const signedInProvider = document.querySelector('#signedInProvider');
     if (session?.user) {
       const user = session.user;
+      const metadata = user.user_metadata || {};
+      const provider = user.app_metadata?.provider || 'email';
+      const providerLabel = provider === 'google' ? 'Google' : provider === 'discord' ? 'Discord' : 'email';
+      const displayName = metadata.full_name || metadata.name || metadata.global_name || metadata.username || (user.email ? user.email.split('@')[0] : 'Jucător');
       document.querySelectorAll('.auth-fields,.auth-actions,.auth-divider,#googleLogin,#discordLogin,.consent-row').forEach(el => el.hidden = true);
       if (accountPanel) accountPanel.hidden = false;
-      if (accountEmail) accountEmail.textContent = user.email || user.user_metadata?.full_name || 'Cont Google';
+      if (accountEmail) accountEmail.textContent = user.email || displayName;
+      if (signedInBar) signedInBar.hidden = false;
+      if (signedInName) signedInName.textContent = displayName;
+      if (signedInAvatar) signedInAvatar.textContent = (displayName.trim().charAt(0) || 'J').toUpperCase();
+      if (signedInProvider) signedInProvider.textContent = 'Conectat prin ' + providerLabel;
+      if (loginButton) loginButton.hidden = true;
       const pending = event === 'SIGNED_IN' ? localStorage.getItem('dmd_marketing_consent_pending') : null;
       const consent = pending !== null ? pending === 'yes' : user.user_metadata?.marketing_emails_opt_in === true;
       if (marketingConsent) marketingConsent.checked = consent;
@@ -113,8 +128,9 @@ if (supabaseClient) {
     } else {
       document.querySelectorAll('.auth-fields,.auth-actions,.auth-divider,#googleLogin,#discordLogin,.consent-row').forEach(el => el.hidden = false);
       if (accountPanel) accountPanel.hidden = true;
+      if (signedInBar) signedInBar.hidden = true;
+      if (loginButton) { loginButton.hidden = false; loginButton.textContent = 'Conectare'; }
       if (saveConsentButton) saveConsentButton.hidden = true;
-      if (loginButton) loginButton.textContent = 'Conectare';
       if (announcementForm) announcementForm.hidden = true;
     }
     if (event === 'SIGNED_IN' && authDialog?.open) authDialog.close();
