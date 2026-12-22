@@ -2,6 +2,32 @@ const translations={ro:{navTraining:'Antrenament',navRank:'Clasament',navMission
 document.querySelector('#closeAuth')?.addEventListener('click',()=>document.querySelector('#loginDialog')?.close());const supabaseClient = window.DMD_CONFIG?.supabaseUrl && window.DMD_CONFIG?.supabaseAnonKey && window.supabase
   ? window.supabase.createClient(window.DMD_CONFIG.supabaseUrl, window.DMD_CONFIG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } })
   : null;
+async function loadHomepageReviews(){
+  const target=document.querySelector('#homeReviewGrid');
+  if(!target)return;
+  if(!supabaseClient){target.textContent='Recenziile nu sunt disponibile momentan.';return;}
+  const {data,error}=await supabaseClient.from('community_reviews').select('id,player_name,minecraft_name,category,sentiment,description,avatar_url,video_url,evidence_urls,created_at').eq('published',true).eq('moderation_status','published').order('created_at',{ascending:false}).limit(6);
+  target.replaceChildren();
+  if(error){target.textContent='Nu am putut încărca recenziile momentan.';console.warn('Recenzii homepage:',error);return;}
+  if(!data?.length){target.textContent='Încă nu există recenzii publicate. Revino în curând!';return;}
+  const names={general:'General',sword_pvp:'Sword PvP',crystal_pvp:'Crystal PvP',mace_pvp:'Mace PvP',staff:'Staff / Admin',community:'Comunitate'};
+  const sentiments={positive:'Pozitivă',neutral:'Neutră',negative:'Negativă'};
+  const safe=(value)=>{try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
+  data.forEach(r=>{
+    const card=document.createElement('article');card.className='home-review-card';
+    const head=document.createElement('div');head.className='home-review-head';
+    const avatar=document.createElement('img');avatar.className='home-review-avatar';avatar.alt='Avatar '+r.player_name;avatar.loading='lazy';avatar.src=safe(r.avatar_url)||'assets/dmdsmpro-logo.svg';
+    const who=document.createElement('div');const name=document.createElement('h3');name.textContent=r.player_name;const game=document.createElement('small');game.textContent=r.minecraft_name||names[r.category]||'Minecraft';who.append(name,game);head.append(avatar,who);
+    const tag=document.createElement('span');tag.className='home-review-tag '+r.sentiment;tag.textContent=sentiments[r.sentiment]||'Recenzie';
+    const category=document.createElement('span');category.className='home-review-category';category.textContent=names[r.category]||'Comunitate';
+    const desc=document.createElement('p');desc.className='home-review-description';desc.textContent=r.description;
+    card.append(head,tag,category,desc);
+    const evidence=(r.evidence_urls||[]).filter(safe).slice(0,3);
+    if(evidence.length){const strip=document.createElement('div');strip.className='home-review-evidence';evidence.forEach(url=>{const img=document.createElement('img');img.src=url;img.alt='Dovadă foto';img.loading='lazy';strip.append(img)});card.append(strip);}
+    if(r.video_url){const video=document.createElement('a');video.className='home-review-video';video.href=safe(r.video_url)||'#';video.target='_blank';video.rel='noopener noreferrer';video.textContent='▶ Vezi videoclipul';card.append(video);}
+    target.append(card);
+  });
+}
 const authDialog = document.querySelector('#loginDialog');
 const closeAuthButton = document.querySelector('#closeAuth');
 const accountPanel = document.querySelector('#accountPanel');
@@ -203,4 +229,5 @@ registerDmdServiceWorker();
 document.addEventListener('click',event=>{if(notificationPanel&&!notificationPanel.hidden&&!notificationPanel.contains(event.target)&&!notificationBell.contains(event.target)){notificationPanel.hidden=true;notificationBell.setAttribute('aria-expanded','false');}});
 async function loadAnnouncementAdmin(){const grid=document.querySelector('#adminGrid'),note=document.querySelector('#adminAccessNote');if(!supabaseClient||!announcementForm)return;const {data:{user}}=await supabaseClient.auth.getUser();if(!user){announcementForm.hidden=true;if(grid)grid.hidden=true;if(note)note.textContent='Conectează-te cu contul de fondator pentru a deschide panoul OWNER.';return;}const {data:profile,error}=await supabaseClient.from('profiles').select('active,role').eq('id',user.id).maybeSingle();const role=String(profile?.role||'').toLowerCase(),allowed=!error&&profile?.active===true&&['founder','cofounder','manager','administrator'].includes(role);announcementForm.hidden=!allowed;if(grid)grid.hidden=!allowed;if(note)note.textContent=allowed?'Acces OWNER activ — rol: '+role.toUpperCase()+'. Bine ai venit în panoul de administrare.':'Acest cont nu are permisiuni de administrare.';}
 announcementForm?.addEventListener('submit',async event=>{event.preventDefault();if(!supabaseClient)return;const title=document.querySelector('#announcementTitle').value.trim(),body=document.querySelector('#announcementBody').value.trim(),{data:{user}}=await supabaseClient.auth.getUser();if(!user){announcementAdminStatus.textContent='Conectează-te cu un cont de administrator.';return;}if(!title||!body)return;const publishButton=document.querySelector('#publishAnnouncement');publishButton.disabled=true;announcementAdminStatus.textContent='Public anunțul…';const {error}=await supabaseClient.from('announcements').insert({title,content:body,published:true,created_by:user.id,published_at:new Date().toISOString()});if(error){announcementAdminStatus.textContent='Nu am putut publica: '+error.message;publishButton.disabled=false;return;}announcementForm.reset();announcementAdminStatus.textContent='Anunț publicat pe site. Trimit notificările către aplicația Android…';const {data:webPushData,error:webPushError}=await supabaseClient.functions.invoke('send-web-push',{body:{title,body}});if(webPushError||webPushData?.error){announcementAdminStatus.textContent='Anunț publicat pe site. Notificările Chrome nu au putut fi trimise: '+(webPushData?.error||webPushError.message);}else{announcementAdminStatus.textContent='Anunț publicat. Notificări Chrome trimise: '+(webPushData?.sent??0)+'.';}await loadAnnouncementRows();publishButton.disabled=false;});
+loadHomepageReviews();
 if(supabaseClient){supabaseClient.auth.getSession().then(({data})=>{notificationUserId=data.session?.user?.id||null;loadReadIds();loadAnnouncementRows();setupAnnouncementRealtime();loadAnnouncementAdmin();});supabaseClient.auth.onAuthStateChange((event,session)=>{if(['SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event)){notificationUserId=session?.user?.id||null;loadReadIds();loadAnnouncementRows();loadAnnouncementAdmin();}});}else{loadReadIds();loadAnnouncementRows();}
