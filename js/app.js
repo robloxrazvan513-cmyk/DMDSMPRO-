@@ -11,7 +11,7 @@ const marketingConsent = document.querySelector('#marketingConsent');
 const saveConsentButton = document.querySelector('#saveConsent');
 let activeSession = null;
 function showAuthMessage(message) { if (authStatus) authStatus.textContent = message; }
-function currentRedirectUrl() { return 'https://robloxrazvan513-cmyk.github.io/DMDSMPRO/'; }
+function currentRedirectUrl() { return 'https://robloxrazvan513-cmyk.github.io/DMDSMPRO-/'; }
 async function saveMarketingChoice() {
   if (!supabaseClient || !activeSession?.user) return;
   const optedIn = marketingConsent.checked;
