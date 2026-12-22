@@ -25,30 +25,30 @@ public final class DmdUltimateClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        DmdFpsHud.register();
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             dispatcher.register(literal("dmdfps").executes(context -> {
                 Minecraft.getInstance().setScreen(new DmdFpsScreen());
                 return 1;
             }).then(literal("on").executes(context -> {
                 DmdFpsSettings.setEnabled(true);
-                context.getSource().sendFeedback(Component.literal("§5[DMDSMPRO] §aProfilul PvP FPS BOOST este activ."));
+                context.getSource().sendFeedback(Component.literal("§5[DMD FPS] §aOptimizari activate."));
                 return 1;
             })).then(literal("off").executes(context -> {
                 DmdFpsSettings.setEnabled(false);
-                context.getSource().sendFeedback(Component.literal("§5[DMDSMPRO] §eProfilul PvP FPS BOOST este inactiv."));
+                context.getSource().sendFeedback(Component.literal("§5[DMD FPS] §eOptimizari dezactivate."));
                 return 1;
             })));
 
             dispatcher.register(literal("dmdinfo").executes(context -> {
-                context.getSource().sendFeedback(Component.literal("§5[DMDSMPRO] §fMod activ."));
-                context.getSource().sendFeedback(Component.literal("§7Comenzi: §d/dmdfps §7- meniu; §d/dmdfps on|off; §d/dmdcoach §7- sfat PvP."));
-                context.getSource().sendFeedback(Component.literal("§7Site: §bhttps://robloxrazvan513-cmyk.github.io/DMDSMPRO-/"));
+                context.getSource().sendFeedback(Component.literal("§5[DMD FPS] §fMod activ."));
+                context.getSource().sendFeedback(Component.literal("§7Comenzi: /dmdfps, /dmdfps on, /dmdfps off, /dmdcoach."));
                 return 1;
             }));
 
             dispatcher.register(literal("dmdcoach").executes(context -> {
                 String tip = TIPS[nextTip++ % TIPS.length];
-                context.getSource().sendFeedback(Component.literal("§5[DMDSMPRO COACH] §f" + tip));
+                context.getSource().sendFeedback(Component.literal("§5[DMD COACH] §f" + tip));
                 return 1;
             }));
         });
