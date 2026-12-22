@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100b19"><title>DMDSMPRO — Comunitate & Recenzii</title><link rel="icon" href="assets/dmdsmpro-logo.svg"><link rel="stylesheet" href="css/style.css">
+<style>
+.community-hero{padding:55px 7vw 35px;background:radial-gradient(ellipse at 70% 0,#53216e66,transparent 55%)}.community-hero h1{font:700 clamp(32px,5vw,54px)/1.1 'Space Grotesk';margin:12px 0}.community-hero p{color:#c6b7d2;max-width:720px;line-height:1.7}.community-tools{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.community-tools input,.community-tools select,.review-form input,.review-form select,.review-form textarea{background:#100b19;color:#fff;border:1px solid #49365a;border-radius:9px;padding:12px;font:inherit}.community-tools input{flex:1;min-width:180px}.review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:15px}.review-card{padding:18px;border:1px solid #382844;border-radius:16px;background:linear-gradient(145deg,#1b1426,#100b19);min-width:0}.review-player{display:flex;align-items:center;gap:12px}.review-avatar{width:52px;height:52px;border-radius:14px;object-fit:cover;background:#30213d}.review-player h3{margin:0 0 4px;font-size:16px}.review-player small,.review-meta{color:#a99bb8;font-size:11px;overflow-wrap:anywhere}.review-pill{display:inline-flex;padding:6px 9px;border-radius:30px;font-size:10px;font-weight:800;margin:14px 0 8px}.positive{background:#123a2a;color:#a6e9bd}.neutral{background:#3b3219;color:#f4d88b}.negative{background:#421c2b;color:#ffb1c2}.review-description{color:#e2d9e9;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.review-images{display:flex;gap:8px;overflow:auto;margin-top:12px}.review-images img{width:110px;height:86px;object-fit:cover;border-radius:9px;border:1px solid #49365a}.staff-panel{margin-top:30px;padding:22px;border:1px solid #70418d;border-radius:16px;background:#171020}.staff-panel h2{margin-top:0}.review-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.review-form label{display:grid;gap:6px;color:#cbbbd8;font-size:11px}.review-form .wide{grid-column:1/-1}.review-form textarea{min-height:110px;resize:vertical}.review-form button{justify-self:start}.review-actions{display:flex;gap:8px;margin-top:12px}.review-actions button{padding:7px 10px;font-size:10px}.empty-state,.status-message{color:#b7a9c5;font-size:13px;padding:16px 0}.top-actions{display:flex;align-items:center;gap:10px}@media(max-width:600px){.review-form{grid-template-columns:1fr}.review-form .wide{grid-column:auto}.community-hero{padding:40px 6vw 25px}}
+</style></head>
+<body>
+<header class="topbar"><a class="brand" href="./"><img class="brand-logo" src="assets/dmdsmpro-logo.svg" alt="DMDSMPRO"><span>DMDSMPRO <b>ULTIMATE</b></span></a><nav><a href="./">Acasă</a><a href="./#training">Antrenament</a><a href="./#leaderboard">Clasament</a><a href="./#admin">OWNER</a></nav><div class="top-actions"><a class="secondary" href="./">Înapoi</a></div></header>
+<main><section class="community-hero"><span class="eyebrow">DMDSMPRO COMMUNITY</span><h1>Comunitate & Recenzii</h1><p>Experiențe despre jucători, comportament în PvP și activitatea staff-ului. Recenziile sunt publicate numai de echipa autorizată DMDSMPRO. Evaluările negative sunt prezentate ca experiențe raportate, nu ca verdicte.</p></section>
+<section class="section" style="padding-top:20px"><div class="community-tools"><input id="searchReviews" placeholder="Caută jucătorul…"><select id="filterSentiment"><option value="">Toate recenziile</option><option value="positive">Pozitive</option><option value="neutral">Neutre</option><option value="negative">Negative</option></select><select id="filterCategory"><option value="">Toate categoriile</option><option value="general">General</option><option value="sword_pvp">Sword PvP</option><option value="crystal_pvp">Crystal PvP</option><option value="staff">Staff / Admin</option><option value="community">Comunitate</option></select></div><div id="reviewStatus" class="status-message" aria-live="polite">Se încarcă recenziile…</div><div id="reviewGrid" class="review-grid"></div>
+<section id="staffPanel" class="staff-panel" hidden><span class="eyebrow">STAFF CONTROL</span><h2 id="formHeading">Adaugă o recenzie</h2><p class="review-meta">Doar OWNER, CO-OWNER, MANAGER, ADMINISTRATOR și MODERATOR pot publica sau administra recenzii.</p>
+<form id="reviewForm" class="review-form"><input type="hidden" id="reviewId"><label>Numele afișat<input id="playerName" maxlength="40" required placeholder="Ex: Player123"></label><label>Numele Minecraft (opțional)<input id="minecraftName" maxlength="40" placeholder="Minecraft username"></label><label>Link TikTok (opțional)<input id="tiktokUrl" type="url" placeholder="https://www.tiktok.com/@..."></label><label>Link poză profil (opțional)<input id="avatarUrl" type="url" placeholder="https://..."></label><label>Categoria<select id="category"><option value="general">General</option><option value="sword_pvp">Sword PvP</option><option value="crystal_pvp">Crystal PvP</option><option value="staff">Staff / Admin</option><option value="community">Comunitate</option></select></label><label>Evaluare<select id="sentiment"><option value="positive">Pozitivă</option><option value="neutral">Neutră</option><option value="negative">Negativă</option></select></label><label class="wide">Descrierea experienței<textarea id="description" minlength="10" maxlength="2000" required placeholder="Descrie concret ce s-a întâmplat. Evită insultele și datele personale."></textarea></label><label class="wide">Imagini / dovezi (max. 5 imagini, câte 5 MB)<input id="evidenceFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label><label>Vizibilitate<select id="moderationStatus"><option value="published">Publicată</option><option value="contested">Contestată</option><option value="hidden">Ascunsă</option></select></label><div class="wide"><button class="primary" id="saveReview" type="submit">Publică recenzia</button> <button class="secondary" id="cancelEdit" type="button" hidden>Anulează editarea</button></div></form><p id="staffStatus" class="status-message" aria-live="polite"></p></section></section></main>
+<footer><div class="brand"><img class="brand-logo" src="assets/dmdsmpro-logo.svg" alt=""><span>DMDSMPRO <b>ULTIMATE</b></span></div><p>Comunitate corectă. Respect în joc.</p><small>© 2026 DMDSMPRO</small></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script>
+<script>
+(function(){
+const cfg=window.DMD_CONFIG, db=cfg&&window.supabase?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+const $=id=>document.getElementById(id), grid=$('reviewGrid');let reviews=[],staff=false;
+const roles=['founder','cofounder','manager','administrator','moderator'];
+const labels={positive:'Pozitivă',neutral:'Neutră',negative:'Negativă'};
+const cats={general:'General',sword_pvp:'Sword PvP',crystal_pvp:'Crystal PvP',staff:'Staff / Admin',community:'Comunitate'};
+function safeUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}}
+function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
+function render(){
+ const q=$('searchReviews').value.trim().toLowerCase(),s=$('filterSentiment').value,c=$('filterCategory').value;
+ const list=reviews.filter(r=>(staff||r.published&&r.moderation_status==='published')&&(!s||r.sentiment===s)&&(!c||r.category===c)&&(!q||[r.player_name,r.minecraft_name].some(v=>(v||'').toLowerCase().includes(q))));
+ grid.replaceChildren();
+ if(!list.length){grid.append(el('p','empty-state','Nu există recenzii pentru filtrele selectate.'));return}
+ list.forEach(r=>{
+  const card=el('article','review-card'),head=el('div','review-player'),avatar=el('img','review-avatar');avatar.alt='Poză profil';avatar.src=safeUrl(r.avatar_url)||'assets/dmdsmpro-logo.svg';head.append(avatar);
+  const info=el('div');info.append(el('h3','',r.player_name),el('small','',r.minecraft_name?'Minecraft: '+r.minecraft_name:cats[r.category]));head.append(info);card.append(head);
+  const pill=el('span','review-pill '+r.sentiment,labels[r.sentiment]);card.append(pill,el('div','review-meta',cats[r.category]+' • '+new Date(r.created_at).toLocaleDateString('ro-RO')));
+  if(r.tiktok_url){const a=el('a','','Profil TikTok ↗');a.href=safeUrl(r.tiktok_url)||'#';a.target='_blank';a.rel='noopener noreferrer';card.append(a)}
+  card.append(el('p','review-description',r.description));
+  if(r.moderation_status==='contested'&&staff)card.append(el('small','review-meta','Contestată — vizibilă doar staff-ului.'));
+  if(r.evidence_urls&&r.evidence_urls.length){const strip=el('div','review-images');r.evidence_urls.forEach(url=>{const im=el('img');im.src=safeUrl(url);im.alt='Imagine atașată recenziei';im.loading='lazy';strip.append(im)});card.append(strip)}
+  if(staff){const actions=el('div','review-actions'),edit=el('button','secondary','Editează'),del=el('button','secondary','Șterge');edit.type=del.type='button';edit.onclick=()=>fill(r);del.onclick=()=>removeReview(r);actions.append(edit,del);card.append(actions)}
+  grid.append(card);
+ });
+}
+async function load(){
+ if(!db){$('reviewStatus').textContent='Conectarea la baza de date nu este configurată.';return}
+ const {data:{user}}=await db.auth.getUser();
+ if(user){const {data:p}=await db.from('profiles').select('role,active').eq('id',user.id).maybeSingle();staff=!!p?.active&&roles.includes(String(p.role||'').toLowerCase())}
+ $('staffPanel').hidden=!staff;
+ const {data,error}=await db.from('community_reviews').select('*').order('created_at',{ascending:false});
+ if(error){$('reviewStatus').textContent='Nu am putut încărca recenziile: '+error.message;return}
+ reviews=data||[];$('reviewStatus').textContent=reviews.length?('Recenzii: '+reviews.length):'Încă nu există recenzii publicate.';render();
+}
+function resetForm(){$('reviewForm').reset();$('reviewId').value='';$('formHeading').textContent='Adaugă o recenzie';$('saveReview').textContent='Publică recenzia';$('cancelEdit').hidden=true}
+function fill(r){$('reviewId').value=r.id;$('playerName').value=r.player_name;$('minecraftName').value=r.minecraft_name||'';$('tiktokUrl').value=r.tiktok_url||'';$('avatarUrl').value=r.avatar_url||'';$('category').value=r.category;$('sentiment').value=r.sentiment;$('description').value=r.description;$('moderationStatus').value=r.moderation_status;$('formHeading').textContent='Editează recenzia';$('saveReview').textContent='Salvează modificările';$('cancelEdit').hidden=false;$('staffPanel').scrollIntoView({behavior:'smooth'})}
+async function removeReview(r){if(!confirm('Ștergi definitiv recenzia pentru '+r.player_name+'?'))return;const {error}=await db.from('community_reviews').delete().eq('id',r.id);$('staffStatus').textContent=error?'Eroare: '+error.message:'Recenzia a fost ștearsă.';if(!error)await load()}
+$('reviewForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!staff)return;
+ const {data:{user}}=await db.auth.getUser();if(!user){$('staffStatus').textContent='Sesiunea a expirat. Conectează-te din nou.';return}
+ const btn=$('saveReview');btn.disabled=true;$('staffStatus').textContent='Se salvează…';
+ try{
+  const id=$('reviewId').value,old=reviews.find(r=>r.id===id),urls=[...(old?.evidence_urls||[])],files=[...$('evidenceFiles').files];
+  if(files.length>5)throw new Error('Poți încărca maximum 5 imagini.');
+  for(const file of files){if(file.size>5*1024*1024)throw new Error('Fiecare imagine trebuie să aibă maximum 5 MB.');if(!file.type.startsWith('image/'))throw new Error('Sunt permise numai imagini.');const path=user.id+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await db.storage.from('community-media').upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;urls.push(db.storage.from('community-media').getPublicUrl(path).data.publicUrl)}
+  const row={player_name:$('playerName').value.trim(),minecraft_name:$('minecraftName').value.trim()||null,tiktok_url:safeUrl($('tiktokUrl').value)||null,avatar_url:safeUrl($('avatarUrl').value)||null,category:$('category').value,sentiment:$('sentiment').value,description:$('description').value.trim(),evidence_urls:urls,published:$('moderationStatus').value==='published',moderation_status:$('moderationStatus').value,created_by:user.id,updated_at:new Date().toISOString()};
+  const result=id?await db.from('community_reviews').update(row).eq('id',id):await db.from('community_reviews').insert(row);
+  if(result.error)throw result.error;$('staffStatus').textContent='Recenzia a fost salvată.';resetForm();await load();
+ }catch(err){$('staffStatus').textContent='Nu s-a putut salva: '+(err.message||'eroare necunoscută')}
+ finally{btn.disabled=false}
+});
+$('cancelEdit').onclick=resetForm;
+['searchReviews','filterSentiment','filterCategory'].forEach(id=>$(id).addEventListener(id==='searchReviews'?'input':'change',render));
+if(db){db.auth.onAuthStateChange(()=>setTimeout(load,0));load()}
+})();
+</script></body></html>
