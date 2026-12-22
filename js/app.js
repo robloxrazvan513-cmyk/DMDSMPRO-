@@ -110,7 +110,23 @@ if (supabaseClient) {
       if (accountEmail) accountEmail.textContent = user.email || displayName;
       if (signedInBar) signedInBar.hidden = false;
       if (signedInName) signedInName.textContent = displayName;
-      if (signedInAvatar) signedInAvatar.textContent = (displayName.trim().charAt(0) || 'J').toUpperCase();
+      if (signedInAvatar) {
+        const avatarUrl = metadata.picture || metadata.avatar_url || metadata.avatar || metadata.image_url || user.identities?.find(identity => identity.identity_data?.picture || identity.identity_data?.avatar_url)?.identity_data?.picture || user.identities?.find(identity => identity.identity_data?.avatar_url)?.identity_data?.avatar_url;
+        signedInAvatar.replaceChildren();
+        signedInAvatar.textContent = (displayName.trim().charAt(0) || 'J').toUpperCase();
+        if (typeof avatarUrl === 'string' && /^https:\/\//i.test(avatarUrl)) {
+          const avatarImage = document.createElement('img');
+          avatarImage.src = avatarUrl;
+          avatarImage.alt = 'Poza de profil Google';
+          avatarImage.referrerPolicy = 'no-referrer';
+          avatarImage.onerror = () => {
+            avatarImage.remove();
+            signedInAvatar.textContent = (displayName.trim().charAt(0) || 'J').toUpperCase();
+          };
+          signedInAvatar.textContent = '';
+          signedInAvatar.appendChild(avatarImage);
+        }
+      }
       if (signedInProvider) signedInProvider.textContent = 'Conectat prin ' + providerLabel;
       if (loginButton) loginButton.hidden = true;
       const pending = event === 'SIGNED_IN' ? localStorage.getItem('dmd_marketing_consent_pending') : null;
