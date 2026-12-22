@@ -1,0 +1,11 @@
+name = "dmdsmpro-ultimate-coach"
+main = "src/index.js"
+compatibility_date = "2026-12-22"
+
+[ai]
+binding = "AI"
+
+[observability]
+enabled = true
+[observability.traces]
+enabled = true
