@@ -35,8 +35,12 @@ if (supabaseClient) {
     activeSession = session;
     if (session?.user) {
       const user = session.user;
-      if (event === 'SIGNED_IN' && localStorage.getItem('dmd_marketing_consent_pending') !== null) {
-        const consent = localStorage.getItem('dmd_marketing_consent_pending') === 'yes';
+      const hasPendingConsent = event === 'SIGNED_IN' && localStorage.getItem('dmd_marketing_consent_pending') !== null;
+      const consent = hasPendingConsent
+        ? localStorage.getItem('dmd_marketing_consent_pending') === 'yes'
+        : user.user_metadata?.marketing_emails_opt_in === true;
+      marketingConsent.checked = consent;
+      if (hasPendingConsent) {
         localStorage.removeItem('dmd_marketing_consent_pending');
         setTimeout(() => {
           supabaseClient.auth.updateUser({ data: {
@@ -45,7 +49,6 @@ if (supabaseClient) {
           }}).catch(error => console.warn('Preferința email nu a putut fi salvată:', error));
         }, 0);
       }
-      marketingConsent.checked = user.user_metadata?.marketing_emails_opt_in === true;
       googleLoginButton.textContent = 'Salvează preferința email';
       document.querySelector('#loginBtn').textContent = user.user_metadata?.full_name || user.email || 'Cont';
     } else {
