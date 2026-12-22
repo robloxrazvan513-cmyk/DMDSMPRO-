@@ -7,7 +7,7 @@ async function loadHomepageReviews(){
   const target=document.querySelector('#homeReviewGrid');
   if(!target)return;
   if(!supabaseClient){target.textContent='Recenziile nu sunt disponibile momentan.';return;}
-  const {data,error}=await supabaseClient.from('community_reviews').select('id,player_name,minecraft_name,category,sentiment,rating,target_type,description,avatar_url,video_url,evidence_urls,created_at').eq('published',true).eq('moderation_status','published').order('created_at',{ascending:false}).limit(6);
+  const {data,error}=await supabaseClient.from('community_reviews').select('id,player_name,minecraft_name,category,sentiment,rating,target_type,description,avatar_url,video_url,evidence_urls,created_at').eq('published',true).eq('moderation_status','published').order('created_at',{ascending:false});
   target.replaceChildren();
   if(error){target.textContent='Nu am putut încărca recenziile momentan.';console.warn('Recenzii homepage:',error);return;}
   if(!data?.length){target.textContent='Încă nu există recenzii publicate. Revino în curând!';return;}
