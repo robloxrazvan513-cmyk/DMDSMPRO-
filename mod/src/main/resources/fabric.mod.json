@@ -3,9 +3,16 @@
   "id": "dmdsmpro_ultimate",
   "version": "${version}",
   "name": "DMDSMPRO ULTIMATE",
-  "description": "Minecraft PvP training companion and client utilities.",
+  "description": "Minecraft PvP training companion for DMDSMPRO.",
   "authors": ["DMDSMPRO"],
   "environment": "client",
-  "entrypoints": { "client": ["ro.dmdsmpro.ultimate.DmdUltimateClient"] },
-  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.11", "java": ">=21", "fabric-api": "*" }
+  "entrypoints": {
+    "client": ["ro.dmdsmpro.ultimate.DmdUltimateClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
 }
