@@ -76,6 +76,7 @@ footer .brand-logo{width:42px;height:42px}
 .signed-in-bar{width:min(1120px,calc(100% - 56px));margin:22px auto 0;padding:16px 22px;display:flex;align-items:center;gap:16px;border:1px solid #a88a3d;border-radius:22px;background:linear-gradient(110deg,#06291d,#073b2a 65%,#08291f);box-shadow:0 12px 35px #0005,inset 0 0 24px #d5b45a0c;color:#fff4d5}
 .signed-in-bar[hidden]{display:none!important}
 .signed-in-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ff9b16,#df6500);border:3px solid #f6d88b;color:#fff;font-size:25px;font-weight:800;box-shadow:0 0 0 2px #684a1c}
+.signed-in-avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
 .signed-in-copy{display:grid;gap:4px;min-width:0;flex:1}
 .signed-in-copy>span{font-size:11px;color:#d9c58d;letter-spacing:.04em}
 .signed-in-copy strong{font-size:19px;overflow-wrap:anywhere}
