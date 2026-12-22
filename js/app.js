@@ -105,6 +105,8 @@ if (supabaseClient) {
       const displayName = metadata.full_name || metadata.name || metadata.global_name || metadata.username || (user.email ? user.email.split('@')[0] : 'Jucător');
       document.querySelectorAll('.auth-fields,.auth-actions,.auth-divider,#googleLogin,#discordLogin,.consent-row').forEach(el => el.hidden = true);
       if (accountPanel) accountPanel.hidden = false;
+      const dialogStatus = accountPanel?.querySelector('.status-pill');
+      if (dialogStatus) dialogStatus.textContent = 'Ești conectat ' + providerLabel;
       if (accountEmail) accountEmail.textContent = user.email || displayName;
       if (signedInBar) signedInBar.hidden = false;
       if (signedInName) signedInName.textContent = displayName;
