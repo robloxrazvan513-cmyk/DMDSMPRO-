@@ -17,3 +17,16 @@ Până la configurarea Supabase, clasamentul și panoul sunt în MOD DEMO și da
 
 ## Mod Fabric
 Vezi `mod/README.md`. Mod-ul este un proiect separat de site; nu promite FPS garantat. Performanța depinde de telefon/PC, versiunea Java, renderer și setări.
+
+## Antrenor AI cu voce
+
+Site-ul include interfață de chat, dictare prin microfon și citirea răspunsurilor cu vocea browserului. Pentru AI real, publică Worker-ul din `worker/`:
+
+1. Intră în Cloudflare → Workers & Pages și creează un Worker numit `dmdsmpro-ultimate-coach`.
+2. Încarcă `worker/src/index.js` și configurează binding-ul Workers AI cu numele `AI` (sau publică proiectul cu Wrangler folosind `worker/wrangler.toml`).
+3. După publicare, copiază URL-ul Worker-ului și pune-l în `js/config.js` la `coachApiUrl`.
+4. Testează microfonul în Chrome și permite accesul când browserul întreabă.
+
+Workers AI poate avea limite și costuri în funcție de plan și utilizare. Nu pune chei private în codul site-ului.
+
+Comanda modului Fabric: `/dmdcoach` afișează pe rând sfaturi PvP; `/dmdinfo` afișează informații despre mod.
