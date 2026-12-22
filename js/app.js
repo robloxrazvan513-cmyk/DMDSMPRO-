@@ -3,9 +3,19 @@ const translations={ro:{navTraining:'Antrenament',navRank:'Clasament',navMission
   : null;
 const authStatus = document.querySelector('#authStatus');
 const googleLoginButton = document.querySelector('#googleLogin');
+const marketingConsent = document.querySelector('#marketingConsent');
+let activeSession = null;
 if (googleLoginButton) googleLoginButton.addEventListener('click', async () => {
   if (!supabaseClient) { authStatus.textContent = 'Autentificarea nu este configurată încă.'; return; }
-  const wantsMarketing = document.querySelector('#marketingConsent').checked;
+  const wantsMarketing = marketingConsent.checked;
+  if (activeSession) {
+    const { error } = await supabaseClient.auth.updateUser({ data: {
+      marketing_emails_opt_in: wantsMarketing,
+      marketing_emails_consent_at: wantsMarketing ? new Date().toISOString() : null
+    }});
+    authStatus.textContent = error ? 'Nu am putut salva preferința: ' + error.message : 'Preferința pentru email a fost salvată.';
+    return;
+  }
   localStorage.setItem('dmd_marketing_consent_pending', wantsMarketing ? 'yes' : 'no');
   authStatus.textContent = 'Te redirecționez către Google…';
   const { error } = await supabaseClient.auth.signInWithOAuth({
@@ -14,22 +24,35 @@ if (googleLoginButton) googleLoginButton.addEventListener('click', async () => {
   });
   if (error) authStatus.textContent = 'Eroare Google: ' + error.message;
 });
+document.querySelector('#logoutBtn')?.addEventListener('click', async () => {
+  if (!supabaseClient) return;
+  const { error } = await supabaseClient.auth.signOut();
+  authStatus.textContent = error ? 'Eroare la deconectare: ' + error.message : 'Te-ai deconectat.';
+  if (!error) document.querySelector('#loginDialog').close();
+});
 if (supabaseClient) {
   supabaseClient.auth.onAuthStateChange(async (event, session) => {
-    if (event === 'SIGNED_IN' && session?.user) {
-      const consent = localStorage.getItem('dmd_marketing_consent_pending') === 'yes';
-      const { error } = await supabaseClient.auth.updateUser({ data: {
-        marketing_emails_opt_in: consent,
-        marketing_emails_consent_at: consent ? new Date().toISOString() : null
-      }});
-      localStorage.removeItem('dmd_marketing_consent_pending');
-      if (error) console.warn('Nu am putut salva preferința email:', error.message);
-      document.querySelector('#loginBtn').textContent = session.user.user_metadata?.full_name || session.user.email || 'Cont';
-      document.querySelector('#loginDialog').close();
+    activeSession = session;
+    if (session?.user) {
+      const user = session.user;
+      if (event === 'SIGNED_IN' && localStorage.getItem('dmd_marketing_consent_pending') !== null) {
+        const consent = localStorage.getItem('dmd_marketing_consent_pending') === 'yes';
+        await supabaseClient.auth.updateUser({ data: {
+          marketing_emails_opt_in: consent,
+          marketing_emails_consent_at: consent ? new Date().toISOString() : null
+        }});
+        localStorage.removeItem('dmd_marketing_consent_pending');
+      }
+      marketingConsent.checked = user.user_metadata?.marketing_emails_opt_in === true;
+      googleLoginButton.textContent = 'Salvează preferința email';
+      document.querySelector('#loginBtn').textContent = user.user_metadata?.full_name || user.email || 'Cont';
+    } else {
+      googleLoginButton.textContent = 'Continuă cu Google';
+      document.querySelector('#loginBtn').textContent = 'Conectare';
     }
+    if (event === 'SIGNED_IN') document.querySelector('#loginDialog').close();
   });
-}
-const coachTips=[
+}const coachTips=[
 {keys:['sword','sabie','sword pvp'],answer:'Sword PvP: exersează spacing-ul și sprint reset. Lovește, retrage-te puțin, apoi reintră în range. Nu ține W apăsat permanent; variază mișcarea și urmărește knockback-ul adversarului.'},
 {keys:['mace','ciocan'],answer:'Mace PvP: antrenează-te cu wind charge pentru a câștiga înălțime, apoi aliniază lovitura în cădere. Exersează întâi pe o zonă sigură și nu te grăbi să lovești fără să verifici poziția.'},
 {keys:['elytra','aripi'],answer:'Elytra PvP: păstrează controlul traiectoriei, anticipează direcția adversarului și exersează viraje largi. Separă exercițiul de zbor de cel de țintire.'},
