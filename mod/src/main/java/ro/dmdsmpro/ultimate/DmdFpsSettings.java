@@ -12,16 +12,14 @@ public final class DmdFpsSettings {
     private static CloudStatus oldClouds;
     private static boolean oldEntityShadows;
     private static boolean oldAmbientOcclusion;
+    private static boolean oldVsync;
+    private static int oldRenderDistance;
 
     private DmdFpsSettings() {}
 
-    public static boolean isEnabled() {
-        return enabled;
-    }
+    public static boolean isEnabled() { return enabled; }
 
-    public static void toggleProfile() {
-        setEnabled(!enabled);
-    }
+    public static void toggleProfile() { setEnabled(!enabled); }
 
     public static void setEnabled(boolean value) {
         Minecraft client = Minecraft.getInstance();
@@ -32,17 +30,23 @@ public final class DmdFpsSettings {
             oldClouds = client.options.cloudStatus().get();
             oldEntityShadows = client.options.entityShadows().get();
             oldAmbientOcclusion = client.options.ambientOcclusion().get();
+            oldVsync = client.options.enableVsync().get();
+            oldRenderDistance = client.options.renderDistance().get();
             captured = true;
 
             client.options.particles().set(ParticleStatus.MINIMAL);
             client.options.cloudStatus().set(CloudStatus.OFF);
             client.options.entityShadows().set(false);
             client.options.ambientOcclusion().set(false);
+            client.options.enableVsync().set(false);
+            client.options.renderDistance().set(Math.min(6, oldRenderDistance));
         } else if (captured) {
             client.options.particles().set(oldParticles);
             client.options.cloudStatus().set(oldClouds);
             client.options.entityShadows().set(oldEntityShadows);
             client.options.ambientOcclusion().set(oldAmbientOcclusion);
+            client.options.enableVsync().set(oldVsync);
+            client.options.renderDistance().set(oldRenderDistance);
             captured = false;
         }
 
