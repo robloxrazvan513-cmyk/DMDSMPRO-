@@ -4,9 +4,9 @@
 .community-hero{padding:65px 7vw 42px;background:radial-gradient(ellipse at 70% 0,#53216e66,transparent 55%)}.community-hero h1{font:700 clamp(32px,5vw,54px)/1.1 'Space Grotesk';margin:12px 0}.community-hero p{color:#c6b7d2;max-width:720px;line-height:1.7}.community-tools{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.community-tools input,.community-tools select,.review-form input,.review-form select,.review-form textarea{background:#100b19;color:#fff;border:1px solid #49365a;border-radius:9px;padding:12px;font:inherit}.community-tools input{flex:1;min-width:180px}.review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:15px}.review-card{padding:21px;box-shadow:0 18px 45px #0005;transition:transform .2s,border-color .2s}.review-card:hover{transform:translateY(-4px);border-color:#8b4db0;border:1px solid #382844;border-radius:16px;background:linear-gradient(145deg,#1b1426,#100b19);min-width:0}.review-player{display:flex;align-items:center;gap:12px}.review-avatar{width:52px;height:52px;border-radius:14px;object-fit:cover;background:#30213d}.review-player h3{margin:0 0 4px;font-size:16px}.review-player small,.review-meta{color:#a99bb8;font-size:11px;overflow-wrap:anywhere}.review-pill{display:inline-flex;padding:6px 9px;border-radius:30px;font-size:10px;font-weight:800;margin:14px 0 8px}.positive{background:#123a2a;color:#a6e9bd}.neutral{background:#3b3219;color:#f4d88b}.negative{background:#421c2b;color:#ffb1c2}.review-description{color:#e2d9e9;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.review-images{display:flex;gap:8px;overflow:auto;margin-top:12px}.review-images img{width:110px;height:86px;object-fit:cover;border-radius:9px;border:1px solid #49365a}.review-video{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:10px 13px;border:1px solid #70418d;border-radius:10px;background:#281634;color:#f1d9ff;text-decoration:none;font-size:12px;font-weight:700}.staff-panel{margin-top:30px;padding:22px;border:1px solid #70418d;border-radius:16px;background:#171020}.staff-panel h2{margin-top:0}.review-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.review-form label{display:grid;gap:6px;color:#cbbbd8;font-size:11px}.review-form .wide{grid-column:1/-1}.review-form textarea{min-height:110px;resize:vertical}.review-form button{justify-self:start}.review-actions{display:flex;gap:8px;margin-top:12px}.review-actions button{padding:7px 10px;font-size:10px}.empty-state,.status-message{color:#b7a9c5;font-size:13px;padding:16px 0}.top-actions{display:flex;align-items:center;gap:10px}@media(max-width:600px){.review-form{grid-template-columns:1fr}.review-form .wide{grid-column:auto}.community-hero{padding:40px 6vw 25px}}
 </style></head>
 <body>
-<header class="topbar"><a class="brand" href="./"><img class="brand-logo" src="assets/dmdsmpro-logo.svg" alt="DMDSMPRO"><span>DMDSMPRO <b>ULTIMATE</b></span></a><nav><a href="./">Acasă</a><a href="./#training">Antrenament</a><a href="./#leaderboard">Clasament</a><a href="./#admin">OWNER</a></nav><div class="top-actions"><a class="secondary" href="./">Înapoi</a></div></header>
+<header class="topbar"><a class="brand" href="./"><img class="brand-logo" src="assets/dmdsmpro-logo.svg" alt="DMDSMPRO"><span>DMDSMPRO <b>ULTIMATE</b></span></a><nav><a href="./">Acasă</a><a href="#reviews">Recenzii</a></nav><div class="top-actions"><button class="secondary" id="enablePushNotifications" type="button">🔔 Activează notificările</button><a class="secondary" href="./">Înapoi</a></div></header>
 <main><section class="community-hero"><span class="eyebrow">DMDSMPRO COMMUNITY</span><h1>Comunitate & Recenzii</h1><p>Experiențe despre jucători, comportament în PvP și activitatea staff-ului. Recenziile sunt publicate numai de echipa autorizată DMDSMPRO. Evaluările negative sunt prezentate ca experiențe raportate, nu ca verdicte.</p></section>
-<section class="section" style="padding-top:20px"><div class="community-tools"><input id="searchReviews" placeholder="Caută jucătorul…"><select id="filterSentiment"><option value="">Toate recenziile</option><option value="positive">Pozitive</option><option value="neutral">Neutre</option><option value="negative">Negative</option></select><select id="filterCategory"><option value="">Toate categoriile</option><option value="general">General</option><option value="sword_pvp">Sword PvP</option><option value="crystal_pvp">Crystal PvP</option><option value="mace_pvp">Mace PvP</option><option value="staff">Staff / Admin</option><option value="community">Comunitate</option></select></div><div id="reviewStatus" class="status-message" aria-live="polite">Se încarcă recenziile…</div><div id="reviewGrid" class="review-grid"></div>
+<section class="section" style="padding-top:20px"><div class="community-tools"><input id="searchReviews" placeholder="Caută jucătorul…"><select id="filterSentiment"><option value="">Toate recenziile</option><option value="positive">Pozitive</option><option value="neutral">Neutre</option><option value="negative">Negative</option></select><select id="filterCategory"><option value="">Toate categoriile</option><option value="general">General</option><option value="sword_pvp">Sword PvP</option><option value="crystal_pvp">Crystal PvP</option><option value="mace_pvp">Mace PvP</option><option value="staff">Staff / Admin</option><option value="community">Comunitate</option></select></div><div id="reviewStatus" class="status-message" aria-live="polite">Se încarcă recenziile…</div><div id="reviewGrid" class="review-grid"></div><section id="pushAdminPanel" class="staff-panel" hidden><span class="eyebrow">ADMIN NOTIFICATIONS</span><h2>Trimite anunț și notificare</h2><p class="review-meta">Anunțul va apărea în centrul de notificări, iar utilizatorii care au permis notificările vor primi mesaj pe telefon.</p><form id="pushAnnouncementForm" class="review-form"><label class="wide">Titlu<input id="pushTitle" maxlength="100" required placeholder="Ex: Eveniment PvP în seara aceasta"></label><label class="wide">Mesaj<textarea id="pushBody" maxlength="500" required placeholder="Scrie anunțul pentru comunitate…"></textarea></label><div class="wide"><button class="primary" id="sendPushAnnouncement" type="submit">Publică și trimite notificarea</button></div></form><p id="pushAnnouncementStatus" class="status-message" aria-live="polite"></p></section>
 <section id="staffPanel" class="staff-panel" hidden><span class="eyebrow">STAFF CONTROL</span><h2 id="formHeading">Adaugă o recenzie</h2><p class="review-meta">Doar OWNER, CO-OWNER, MANAGER, ADMINISTRATOR și MODERATOR pot publica sau administra recenzii.</p>
 <form id="reviewForm" class="review-form"><input type="hidden" id="reviewId"><label>Numele afișat<input id="playerName" maxlength="40" required placeholder="Ex: Player123"></label><label>Numele Minecraft (opțional)<input id="minecraftName" maxlength="40" placeholder="Minecraft username"></label><label>Link TikTok (opțional)<input id="tiktokUrl" type="url" placeholder="https://www.tiktok.com/@..."></label><label>Link poză profil (opțional)<input id="avatarUrl" type="url" placeholder="https://..."></label><label class="wide">Link video duel / dovadă (YouTube, TikTok)<input id="videoUrl" type="url" placeholder="https://youtu.be/... sau https://www.tiktok.com/..."></label><label>Categoria<select id="category"><option value="general">General</option><option value="sword_pvp">Sword PvP</option><option value="crystal_pvp">Crystal PvP</option><option value="mace_pvp">Mace PvP</option><option value="staff">Staff / Admin</option><option value="community">Comunitate</option></select></label><label>Evaluare<select id="sentiment"><option value="positive">Pozitivă</option><option value="neutral">Neutră</option><option value="negative">Negativă</option></select></label><label class="wide">Descrierea experienței<textarea id="description" minlength="10" maxlength="2000" required placeholder="Descrie concret ce s-a întâmplat. Evită insultele și datele personale."></textarea></label><label class="wide">Dovezi foto/video (max. 5 fișiere; imagini 5 MB, videoclipuri 50 MB)<input id="evidenceFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple></label><label>Vizibilitate<select id="moderationStatus"><option value="published">Publicată</option><option value="contested">Contestată</option><option value="hidden">Ascunsă</option></select></label><div class="wide"><button class="primary" id="saveReview" type="submit">Publică recenzia</button> <button class="secondary" id="cancelEdit" type="button" hidden>Anulează editarea</button></div></form><p id="staffStatus" class="status-message" aria-live="polite"></p></section></section></main>
 <footer><div class="brand"><img class="brand-logo" src="assets/dmdsmpro-logo.svg" alt=""><span>DMDSMPRO <b>ULTIMATE</b></span></div><p>Comunitate corectă. Respect în joc.</p><small>© 2026 DMDSMPRO</small></footer>
@@ -14,7 +14,7 @@
 <script>
 (function(){
 const cfg=window.DMD_CONFIG, db=cfg&&window.supabase?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
-const $=id=>document.getElementById(id), grid=$('reviewGrid');let reviews=[],staff=false;
+const $=id=>document.getElementById(id), grid=$('reviewGrid');let reviews=[],staff=false,canNotify=false;
 const roles=['founder','cofounder','manager','administrator','moderator'];
 const labels={positive:'Pozitivă',neutral:'Neutră',negative:'Negativă'};
 const cats={general:'General',sword_pvp:'Sword PvP',crystal_pvp:'Crystal PvP',mace_pvp:'Mace PvP',staff:'Staff / Admin',community:'Comunitate'};
@@ -40,7 +40,7 @@ function render(){
 async function load(){
  if(!db){$('reviewStatus').textContent='Conectarea la baza de date nu este configurată.';return}
  const {data:{user}}=await db.auth.getUser();
- if(user){const {data:p}=await db.from('profiles').select('role,active').eq('id',user.id).maybeSingle();staff=!!p?.active&&roles.includes(String(p.role||'').toLowerCase())}
+ if(user){const {data:p}=await db.from('profiles').select('role,active').eq('id',user.id).maybeSingle();const role=String(p?.role||'').toLowerCase();staff=!!p?.active&&roles.includes(role);canNotify=!!p?.active&&['founder','cofounder','manager','administrator'].includes(role)}$('pushAdminPanel').hidden=!canNotify;
  $('staffPanel').hidden=!staff;
  const {data,error}=await db.from('community_reviews').select('*').order('created_at',{ascending:false});
  if(error){$('reviewStatus').textContent='Nu am putut încărca recenziile: '+error.message;return}
@@ -66,5 +66,39 @@ $('reviewForm').addEventListener('submit',async e=>{
 $('cancelEdit').onclick=resetForm;
 ['searchReviews','filterSentiment','filterCategory'].forEach(id=>$(id).addEventListener(id==='searchReviews'?'input':'change',render));
 if(db){db.auth.onAuthStateChange(()=>setTimeout(load,0));load()}
+async function enableBrowserPush(){
+ const button=$('enablePushNotifications');
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){button.textContent='Browserul nu acceptă notificări push.';return}
+ if(!window.DMD_CONFIG?.webPushPublicKey){button.textContent='Cheia notificărilor nu este configurată.';return}
+ button.disabled=true;button.textContent='Se activează…';
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Nu ai permis notificările. Activează-le din setările browserului.');
+  const registration=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(window.DMD_CONFIG.webPushPublicKey)});
+  const {error}=await db.functions.invoke('register-web-push',{body:{subscription:subscription.toJSON(),user_agent:navigator.userAgent}});
+  if(error)throw error;
+  button.textContent='✓ Notificările sunt activate';
+  $('reviewStatus').textContent='Notificările DMDSMPRO sunt activate pe acest dispozitiv.';
+ }catch(error){button.textContent='🔔 Activează notificările';$('reviewStatus').textContent=error.message||'Nu am putut activa notificările.'}
+ finally{button.disabled=false}
+}
+function urlBase64ToUint8Array(value){const padding='='.repeat((4-value.length%4)%4);const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base64);return Uint8Array.from([...raw].map(char=>char.charCodeAt(0)))}
+$('enablePushNotifications')?.addEventListener('click',enableBrowserPush);
+$('pushAnnouncementForm')?.addEventListener('submit',async event=>{
+ event.preventDefault();if(!canNotify)return;
+ const title=$('pushTitle').value.trim(),body=$('pushBody').value.trim(),button=$('sendPushAnnouncement'),status=$('pushAnnouncementStatus');
+ if(!title||!body)return;
+ button.disabled=true;status.textContent='Se publică anunțul și se trimit notificările…';
+ try{
+  const {data,error}=await db.functions.invoke('send-web-push',{body:{title,body}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  $('pushAnnouncementForm').reset();
+  status.textContent='Anunț publicat. Notificări trimise: '+(data.sent||0)+'. Eșuate: '+(data.failed||0)+'. Dispozitive înregistrate: '+(data.total||0)+'.';
+ }catch(error){status.textContent='Nu am putut trimite: '+(error.message||'eroare necunoscută')}
+ finally{button.disabled=false}
+});
 })();
 </script></body></html>
