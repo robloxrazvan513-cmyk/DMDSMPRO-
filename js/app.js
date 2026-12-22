@@ -6,7 +6,7 @@ async function loadHomepageReviews(){
   const target=document.querySelector('#homeReviewGrid');
   if(!target)return;
   if(!supabaseClient){target.textContent='Recenziile nu sunt disponibile momentan.';return;}
-  const {data,error}=await supabaseClient.from('community_reviews').select('id,player_name,minecraft_name,category,sentiment,description,avatar_url,video_url,evidence_urls,created_at').eq('published',true).eq('moderation_status','published').order('created_at',{ascending:false}).limit(6);
+  const {data,error}=await supabaseClient.from('community_reviews').select('id,player_name,minecraft_name,category,sentiment,rating,target_type,description,avatar_url,video_url,evidence_urls,created_at').eq('published',true).eq('moderation_status','published').order('created_at',{ascending:false}).limit(6);
   target.replaceChildren();
   if(error){target.textContent='Nu am putut încărca recenziile momentan.';console.warn('Recenzii homepage:',error);return;}
   if(!data?.length){target.textContent='Încă nu există recenzii publicate. Revino în curând!';return;}
@@ -17,9 +17,9 @@ async function loadHomepageReviews(){
     const card=document.createElement('article');card.className='home-review-card';
     const head=document.createElement('div');head.className='home-review-head';
     const avatar=document.createElement('img');avatar.className='home-review-avatar';avatar.alt='Avatar '+r.player_name;avatar.loading='lazy';avatar.src=safe(r.avatar_url)||'assets/dmdsmpro-logo.svg';
-    const who=document.createElement('div');const name=document.createElement('h3');name.textContent=r.player_name;const game=document.createElement('small');game.textContent=r.minecraft_name||names[r.category]||'Minecraft';who.append(name,game);head.append(avatar,who);
+    const who=document.createElement('div');const name=document.createElement('h3');name.textContent=r.player_name;const game=document.createElement('small');game.textContent=(r.target_type==='trainer'?'Antrenor':'Player')+' • '+(r.minecraft_name||names[r.category]||'Minecraft');who.append(name,game);head.append(avatar,who);
     const tag=document.createElement('span');tag.className='home-review-tag '+r.sentiment;tag.textContent=sentiments[r.sentiment]||'Recenzie';
-    const category=document.createElement('span');category.className='home-review-category';category.textContent=names[r.category]||'Comunitate';
+    const category=document.createElement('span');category.className='home-review-category';category.textContent='★'.repeat(Number(r.rating)||5)+'☆'.repeat(5-(Number(r.rating)||5))+' • '+(names[r.category]||'Comunitate');
     const desc=document.createElement('p');desc.className='home-review-description';desc.textContent=r.description;
     card.append(head,tag,category,desc);
     const evidence=(r.evidence_urls||[]).filter(safe).slice(0,3);
